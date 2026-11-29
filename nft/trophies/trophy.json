@@ -1,0 +1,25 @@
+{
+  "name": "Arcade Champ Trophy",
+  "description": "XRPL Testnet play item. No real-money value. Arcade Exclusive: only earned by placing first on a weekly Mazzaroth arcade leaderboard, or received later as a trade from a winner. Never sold in shops, the Exchange, crafting, idle, quests or other drops. Sits in a glowing trophy case in your house, grants the Arcade Champ title and aura, and a +5% play-coin bonus on the tied planet (caps at 15%).",
+  "image": "/nft/trophies/trophy.png",
+  "Network": "XRPL Testnet",
+  "Value": "None (play item)",
+  "attributes": [
+    {
+      "trait_type": "Arcade Exclusive",
+      "value": "Yes"
+    },
+    {
+      "trait_type": "Place",
+      "value": "1st"
+    },
+    {
+      "trait_type": "Network",
+      "value": "XRPL Testnet"
+    },
+    {
+      "trait_type": "Value",
+      "value": "None (play item)"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "example.zk-age",
+  "company": "Example ZK Labs",
+  "product": "Selective disclosure for age and license",
+  "category": "privacy",
+  "version": "0.1.0",
+  "website": "https://example.com",
+  "securityContact": "https://example.com/.well-known/security.txt",
+  "capabilities": ["attest", "verify", "privateVote"],
+  "networks": ["midnight-preprod", "offchain"],
+  "attestations": [{ "type": "SOC 2 Type II", "issuer": "Example Auditor LLP", "date": "2026-06-30" }, { "type": "Smart contract audit", "issuer": "Example Security", "date": "2026-09-15" }],
+  "endpoints": { "api": "https://api.example.com/v1", "status": "https://status.example.com" },
+  "dataHandling": { "collects": ["proof only", "device hash"], "purpose": "Prove age over 18 or 21 without sharing birth date or name", "retentionDays": 0, "childrenData": false, "sellsOrSharesData": false, "dpaSigned": true }
+}

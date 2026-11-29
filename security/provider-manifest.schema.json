@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hearty-cottage-5pt6.here.now/security/provider-manifest.schema.json",
+  "title": "Mazzaroth security provider manifest",
+  "description": "Listing manifest for a privacy, AI security, quantum-resistant, wallet and custody, account, or privacy compliance provider that plugs into window.MZ_SEC.register(category, provider, manifest). Testnet only until mainnet, licenses and the owner's go-ahead.",
+  "type": "object",
+  "required": ["id", "company", "product", "category", "version", "dataHandling"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{2,48}$", "description": "Stable lowercase id, for example midnight.selective-disclosure" },
+    "company": { "type": "string", "maxLength": 80 },
+    "product": { "type": "string", "maxLength": 80 },
+    "category": { "enum": ["privacy", "ai", "quantum", "wallet", "account", "compliance"] },
+    "version": { "type": "string", "maxLength": 20 },
+    "website": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "securityContact": { "type": "string", "maxLength": 120, "description": "Email or URL for vulnerability reports (security.txt style)" },
+    "capabilities": { "type": "array", "items": { "type": "string", "maxLength": 40 }, "description": "Interface methods implemented, for example attest, verify, privateVote" },
+    "algorithms": { "type": "array", "items": { "type": "string", "maxLength": 40 }, "description": "Quantum category: for example ML-DSA-65, SLH-DSA-SHA2-128s, ML-KEM-768" },
+    "networks": { "type": "array", "items": { "enum": ["xrpl-testnet", "xrpl-devnet", "xrpl-mainnet", "midnight-preview", "midnight-preprod", "midnight-mainnet", "offchain"] } },
+    "attestations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "enum": ["SOC 2 Type I", "SOC 2 Type II", "ISO 27001", "ISO 27701", "ISO 42001", "PCI DSS", "FIPS 140-3", "Smart contract audit", "Penetration test", "Other"] },
+          "issuer": { "type": "string", "maxLength": 80 },
+          "date": { "type": "string", "format": "date" },
+          "reportUrl": { "type": "string", "pattern": "^https://" }
+        }
+      }
+    },
+    "endpoints": {
+      "type": "object",
+      "description": "https only. Keys are free form (api, verify, webhook, status).",
+      "additionalProperties": { "type": "string", "pattern": "^https://" }
+    },
+    "dataHandling": {
+      "type": "object",
+      "required": ["collects", "retentionDays", "childrenData"],
+      "additionalProperties": false,
+      "properties": {
+        "collects": { "type": "array", "items": { "type": "string", "maxLength": 60 }, "description": "Every data element received, for example wallet address, device hash, proof only" },
+        "purpose": { "type": "string", "maxLength": 200 },
+        "retentionDays": { "type": "number", "minimum": 0 },
+        "childrenData": { "type": "boolean", "description": "true if the provider may receive data from players under 13 (COPPA). Requires a signed DPA and parental consent flow." },
+        "storageRegions": { "type": "array", "items": { "type": "string", "maxLength": 20 } },
+        "subprocessors": { "type": "array", "items": { "type": "string", "maxLength": 80 } },
+        "sellsOrSharesData": { "type": "boolean" },
+        "deletionEndpoint": { "type": "string", "pattern": "^https://" },
+        "dpaSigned": { "type": "boolean" }
+      }
+    },
+    "sla": { "type": "object", "properties": { "uptimePct": { "type": "number" }, "p95LatencyMs": { "type": "number" } } },
+    "license": { "type": "object", "properties": { "jurisdictions": { "type": "array", "items": { "type": "string" } }, "numbers": { "type": "array", "items": { "type": "string" } } }, "description": "Only for regulated services (custody, KYC). Never put personal tax IDs here." }
+  }
+}

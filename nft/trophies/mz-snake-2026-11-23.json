@@ -1,0 +1,41 @@
+{
+  "name": "Arcade Champ Trophy: Ledger Snake Season 3",
+  "description": "XRPL Testnet play item. No real-money value. Arcade Exclusive: only earned by placing first on a weekly Mazzaroth arcade leaderboard, or received later as a trade from a winner. Never sold in shops, the Exchange, crafting, idle, quests or other drops. Sits in a glowing trophy case in your house, grants the Arcade Champ title and aura, and a +5% play-coin bonus on the tied planet (caps at 15%).",
+  "image": "/nft/trophies/trophy.png",
+  "Network": "XRPL Testnet",
+  "Value": "None (play item)",
+  "attributes": [
+    {
+      "trait_type": "Arcade Exclusive",
+      "value": "Yes"
+    },
+    {
+      "trait_type": "Place",
+      "value": "1st"
+    },
+    {
+      "trait_type": "Game",
+      "value": "Ledger Snake"
+    },
+    {
+      "trait_type": "GameId",
+      "value": "mz-snake"
+    },
+    {
+      "trait_type": "Season",
+      "value": "3"
+    },
+    {
+      "trait_type": "SeasonWeek",
+      "value": "2026-11-23"
+    },
+    {
+      "trait_type": "Planet",
+      "value": "Mars"
+    },
+    {
+      "trait_type": "Perk",
+      "value": "+5% play coins on Mars (caps at 15%)"
+    }
+  ]
+}

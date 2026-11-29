@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>A capture from The Mazzaroth</title>
+  <meta property="og:title" content="A capture from The Mazzaroth">
+  <meta property="og:description" content="A photo or clip from The Mazzaroth, a free zodiac space game.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="A capture from The Mazzaroth">
+  <style>
+    html, body { margin: 0; background: #070b16; color: #eef4ff; font: 16px/1.45 system-ui, sans-serif; }
+    main { max-width: 920px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { font: 800 22px system-ui; margin: 0 0 8px; }
+    p { opacity: .88; }
+    .media { margin: 16px 0; background: #000; border-radius: 12px; overflow: hidden; min-height: 180px; display: flex; align-items: center; justify-content: center; }
+    img, video { display: block; width: 100%; max-height: 80vh; object-fit: contain; }
+    .miss { padding: 28px 16px; text-align: center; color: #cfe0ff; }
+    a { color: #9ad0ff; }
+    .note { font-size: 13px; opacity: .7; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="title">A capture from The Mazzaroth</h1>
+    <p id="lead">Loading the photo or clip.</p>
+    <div class="media" id="media"><p class="miss">Loading...</p></div>
+    <p class="note">This page shows only the captured photo or clip. It does not include a name, wallet, or other account data.</p>
+    <p><a href="./">Play The Mazzaroth</a></p>
+  </main>
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const hash = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
+      const id = params.get('k') || hash.get('k') || '';
+      const title = document.getElementById('title');
+      const lead = document.getElementById('lead');
+      const media = document.getElementById('media');
+
+      function setOg(url, kind) {
+        if (!url) return;
+        const upsert = (attr, key, val) => {
+          let el = document.head.querySelector('meta[' + attr + '="' + key + '"]');
+          if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+          el.setAttribute('content', val);
+        };
+        if (kind === 'image') {
+          upsert('property', 'og:image', url);
+          upsert('name', 'twitter:image', url);
+          upsert('name', 'twitter:card', 'summary_large_image');
+        }
+        upsert('property', 'og:title', kind === 'video' ? 'A clip from The Mazzaroth' : 'A photo from The Mazzaroth');
+      }
+
+      function show(rec) {
+        const isVid = rec && rec.type === 'video';
+        const blob = rec && rec.blob;
+        if (!blob) return false;
+        const url = URL.createObjectURL(blob);
+        media.innerHTML = '';
+        if (isVid) {
+          const v = document.createElement('video');
+          v.controls = true; v.playsInline = true; v.setAttribute('playsinline', '');
+          v.src = url;
+          media.appendChild(v);
+          title.textContent = 'A clip from The Mazzaroth';
+          lead.textContent = 'A silent clip captured in The Mazzaroth.';
+          // Poster frame for og:image when the browser can decode a frame.
+          try {
+            v.addEventListener('loadeddata', function () {
+              try {
+                const c = document.createElement('canvas');
+                c.width = v.videoWidth || 1280; c.height = v.videoHeight || 720;
+                c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+                setOg(c.toDataURL('image/jpeg', 0.85), 'image');
+              } catch (e) {}
+            }, { once: true });
+          } catch (e) {}
+        } else {
+          const img = document.createElement('img');
+          img.alt = 'Shared photo from The Mazzaroth';
+          img.src = url;
+          media.appendChild(img);
+          title.textContent = 'A photo from The Mazzaroth';
+          lead.textContent = 'A photo captured in The Mazzaroth.';
+          setOg(url, 'image');
+          // blob: URLs are not useful to crawlers; keep the visible photo accurate.
+        }
+        document.title = title.textContent;
+        return true;
+      }
+
+      function missing() {
+        title.textContent = 'A capture from The Mazzaroth';
+        lead.textContent = 'This share page shows the photo or clip on the device that captured it. If you were sent a saved share page file, open that file to see the media. Nothing here includes a name or wallet.';
+        media.innerHTML = '<p class="miss">The photo or clip is not on this device.</p>';
+      }
+
+      function openDb() {
+        return new Promise(function (res, rej) {
+          const r = indexedDB.open('mz-share-v1', 1);
+          r.onupgradeneeded = function () {
+            if (!r.result.objectStoreNames.contains('items')) r.result.createObjectStore('items', { keyPath: 'id' });
+          };
+          r.onsuccess = function () { res(r.result); };
+          r.onerror = function () { rej(r.error); };
+        });
+      }
+
+      if (!id) { missing(); return; }
+      openDb().then(function (db) {
+        return new Promise(function (res, rej) {
+          const tx = db.transaction('items', 'readonly');
+          const q = tx.objectStore('items').get(id);
+          q.onsuccess = function () { res(q.result); };
+          q.onerror = function () { rej(q.error); };
+        });
+      }).then(function (rec) {
+        if (!show(rec)) missing();
+      }).catch(function () { missing(); });
+    })();
+  </script>
+</body>
+</html>

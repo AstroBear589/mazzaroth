@@ -1,0 +1,40 @@
+{
+  "name": "Mazzaroth Cinder Port plot 6",
+  "description": "A estate land plot with a pagoda on MERCURY (Cinder Port) in The Mazzaroth. XRPL Testnet only. Play item, no real money value, not an investment.",
+  "image": "./mercury.jpg",
+  "nftType": "art.v0",
+  "collection": {
+    "name": "Mazzaroth Land",
+    "family": "Astro Bear"
+  },
+  "attributes": [
+    {
+      "trait_type": "Planet",
+      "value": "MERCURY"
+    },
+    {
+      "trait_type": "Plot",
+      "value": "mercury-6"
+    },
+    {
+      "trait_type": "Size",
+      "value": "estate"
+    },
+    {
+      "trait_type": "House tier",
+      "value": "pagoda"
+    },
+    {
+      "trait_type": "Network",
+      "value": "XRPL Testnet"
+    },
+    {
+      "trait_type": "Value",
+      "value": "None (play item)"
+    }
+  ],
+  "planet": "mercury",
+  "plotId": "mercury-6",
+  "size": "estate",
+  "houseTier": "pagoda"
+}

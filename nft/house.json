@@ -1,0 +1,15 @@
+{
+  "name": "Mazzaroth house",
+  "description": "A house on a Mazzaroth land plot. XRPL Testnet only. No real money value. No investment.",
+  "image": "https://hearty-cottage-5pt6.here.now/og.jpg",
+  "attributes": [
+    {
+      "trait_type": "Type",
+      "value": "House"
+    },
+    {
+      "trait_type": "Network",
+      "value": "XRPL Testnet"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "Mazzaroth Dream Harbor plot 4",
+  "description": "A medium land plot with a cabin on NEPTUNE (Dream Harbor) in The Mazzaroth. XRPL Testnet only. Play item, no real money value, not an investment.",
+  "image": "./neptune.jpg",
+  "nftType": "art.v0",
+  "collection": {
+    "name": "Mazzaroth Land",
+    "family": "Astro Bear"
+  },
+  "attributes": [
+    {
+      "trait_type": "Planet",
+      "value": "NEPTUNE"
+    },
+    {
+      "trait_type": "Plot",
+      "value": "neptune-4"
+    },
+    {
+      "trait_type": "Size",
+      "value": "medium"
+    },
+    {
+      "trait_type": "House tier",
+      "value": "cabin"
+    },
+    {
+      "trait_type": "Network",
+      "value": "XRPL Testnet"
+    },
+    {
+      "trait_type": "Value",
+      "value": "None (play item)"
+    }
+  ],
+  "planet": "neptune",
+  "plotId": "neptune-4",
+  "size": "medium",
+  "houseTier": "cabin"
+}

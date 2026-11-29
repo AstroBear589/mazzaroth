@@ -1,0 +1,10 @@
+{
+  "name": "The Twelfth: Zodiac Key Legend",
+  "description": "Legendary Mazzaroth reward for beating The Twelfth with the Zodiac Key. XRPL Testnet only. No real money value.",
+  "image": "https://hearty-cottage-5pt6.here.now/og.jpg",
+  "attributes": [
+    { "trait_type": "Rarity", "value": "Legendary" },
+    { "trait_type": "Reward", "value": "Gold outfit and galaxy map" },
+    { "trait_type": "Network", "value": "XRPL Testnet" }
+  ]
+}

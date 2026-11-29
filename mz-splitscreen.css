@@ -1,0 +1,232 @@
+/* Mazzaroth split-screen HUD, pause, and setup notice (preview overlay).
+   Testnet only. Test money is TestXRP. No trademarked third-party marks.
+   HUD show and hide follow mz-phonemenu state rules. This file does not restyle Player 1 HUD chrome. */
+
+/* ---- Setup notice (title 2P flow and lobby) ---- */
+.mz-ss-note{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  gap:8px;
+  margin:8px auto 4px;
+  width:min(560px,94%);
+  box-sizing:border-box;
+  padding:8px 10px;
+  border-radius:10px;
+  background:rgba(8,10,24,.82);
+  border:1px solid rgba(255,215,122,.45);
+  color:#f3ead2;
+  font:600 12px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;
+  text-align:left;
+  pointer-events:auto;
+  z-index:5;
+}
+#mz45-lobby .mz-ss-note{
+  width:auto;
+  margin:8px 12px 0;
+}
+#mz-title .mz45-sub .mz-ss-note,
+#mz-title.mz45-sub-2p .mz-ss-note,
+#mz-title [data-scr-pane="start"] .mz-ss-note{
+  width:min(560px,100%);
+  margin:8px 0 6px;
+}
+.mz-ss-note-line{
+  flex:1 1 200px;
+  margin:0;
+  min-width:0;
+}
+.mz-ss-info{
+  flex:0 0 auto;
+  width:22px;
+  height:22px;
+  margin:0;
+  padding:0;
+  border-radius:50%;
+  border:1.5px solid #ffd77a;
+  background:rgba(255,215,122,.12);
+  color:#ffd77a;
+  font:800 12px/1 "Times New Roman",Times,serif;
+  font-style:italic;
+  cursor:pointer;
+  pointer-events:auto;
+  touch-action:manipulation;
+}
+.mz-ss-info:focus-visible{
+  outline:2px solid #fff;
+  outline-offset:2px;
+}
+.mz-ss-info[aria-expanded="true"]{
+  background:#ffd77a;
+  color:#1a1030;
+}
+.mz-ss-note-more{
+  flex:1 1 100%;
+  margin:2px 0 0;
+  color:#d7c9a2;
+  font-weight:500;
+  font-size:11.5px;
+  line-height:1.4;
+}
+.mz-ss-note-more[hidden]{display:none!important}
+
+/* The title 2P submenus use display:contents, so the notice sits on the start pane
+   with mz45-keep and is shown only while choosing split screen. */
+#mz-title [data-scr-pane="start"] > .mz-ss-note{
+  display:none!important;
+  order:20;
+  width:min(560px,100%);
+  margin:8px 0 6px;
+}
+#mz-title [data-scr-pane="start"].mz45-sub-mp > .mz-ss-note,
+#mz-title [data-scr-pane="start"].mz45-sub-2p > .mz-ss-note{
+  display:flex!important;
+}
+
+/* Player 2 HUD sits in the right half of the landscape stage (50% of the
+   transformed body, which is --appw wide, not 50vw of a portrait phone). */
+html body.mz45-split #mz45-hud2{
+  position:fixed!important;
+  left:50%!important;
+  top:0!important;
+  width:50%!important;
+  height:100%!important;
+  z-index:42!important;
+  box-sizing:border-box!important;
+  padding:8px 10px 0 48px!important;
+}
+#mz45-hud2 .d31-top{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:6px;
+  max-width:100%;
+}
+#mz45-hud2 #vit-p2,
+#vit-p2{
+  min-width:0;
+  max-width:100%;
+}
+#mz45-hud2 #vit-p2 .vrow,
+#vit-p2 .vrow{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:9px;
+  letter-spacing:.12em;
+  font-weight:800;
+  line-height:1;
+  margin-bottom:4px;
+}
+#mz45-hud2 #vit-p2 .vl,
+#vit-p2 .vl{width:44px;color:#c9b5ff}
+#mz45-hud2 #vit-p2 .vbar,
+#vit-p2 .vbar{
+  width:110px;
+  max-width:calc(var(--appw, 100%) * .5 - 110px);
+  height:6px;
+  border-radius:4px;
+  background:rgba(255,255,255,.12);
+  overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+}
+#mz45-hud2 #vit-p2 .vbar i,
+#vit-p2 .vbar i{display:block;height:100%;width:0}
+/* d31 CSS leaves P2 fills empty. Match the existing P1 bar colors only on P2. */
+#hp-bar-p2 i{
+  background:linear-gradient(90deg,#2fbf6a,#5be38a,#b6ff7a);
+  box-shadow:0 0 8px rgba(91,227,138,.85);
+}
+#pw-bar-p2 i{
+  background:linear-gradient(90deg,#b8862f,#d8b45a,#ffe08a);
+  box-shadow:0 0 8px rgba(255,210,122,.8);
+}
+#mz45-hud2 #vit-p2 b,
+#vit-p2 b{min-width:34px;font-size:10px;color:#e9e6ff;font-variant-numeric:tabular-nums}
+#vit-p2 .hp b{color:#8ff5b0}
+#vit-p2 .pw b{color:#ffd27a}
+#vit-p2.low #hp-bar-p2 i{background:linear-gradient(90deg,#c0392b,#ff6b5b)}
+
+/* Player 2 menu button in the right half. Player 1 menu keeps its own phonemenu style. */
+#mz-ss-menu-p2{
+  display:none;
+  position:fixed;
+  left:calc(50% + 8px);
+  top:max(8px, env(safe-area-inset-top,0px));
+  width:40px;
+  height:40px;
+  padding:0;
+  border-radius:12px;
+  background:rgba(12,10,30,.78);
+  border:1px solid rgba(127,232,255,.6);
+  color:#e8f6ff;
+  z-index:43;
+  cursor:pointer;
+  pointer-events:auto;
+  align-items:center;
+  justify-content:center;
+  touch-action:manipulation;
+}
+html body.mz45-split.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-hud-block) #mz-ss-menu-p2{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+html body.mz45-split.mz-phonemenu-on #mz-ss-menu-p2,
+html body.mz45-split.pause-on #mz-ss-menu-p2,
+html body.mz45-split.mz-fullmenu-on #mz-ss-menu-p2{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  background:#7fe8ff;
+  color:#1a1030;
+  border-color:#bff6ff;
+}
+#mz-ss-menu-p2 .mz-pm-btn-ic,
+#mz-ss-menu-p2 .mz-pm-btn-ic svg{
+  display:block;
+  width:22px;
+  height:22px;
+}
+
+/* Pause menu is full screen in split; exiting returns to the same split view. */
+html body.mz45-split #pause,
+html body.mz45-split #pause.mz45-half-p1,
+html body.mz45-split #pause.mz45-half-p2,
+html body.mz45-split #mzp,
+html body.mz45-split #mzp.mz45-half-p1,
+html body.mz45-split #mzp.mz45-half-p2,
+html body.mz45-split #mz-pm,
+html body.mz45-split #mz-full,
+html body.mz45-split #pause-p2,
+html body.mz45-split #pause-p2.mz45-show{
+  left:0!important;
+  right:0!important;
+  top:0!important;
+  bottom:0!important;
+  width:var(--appw, 100%)!important;
+  max-width:var(--appw, 100%)!important;
+  height:var(--apph, 100%)!important;
+  inset:0 auto auto 0!important;
+  transform:none!important;
+  overflow:auto!important;
+}
+html body.mz45-split #pause .card,
+html body.mz45-split #pause.mz45-half-p1 .card,
+html body.mz45-split #pause.mz45-half-p2 .card,
+html body.mz45-split #mzp .card,
+html body.mz45-split #pause-p2 .card{
+  max-width:min(560px,92%)!important;
+}
+/* One shared full-screen pause: hide the extra P2 copy so two menus do not stack. */
+html body.mz45-split.pause-on #pause-p2,
+html body.mz45-split.mz-phonemenu-on #pause-p2{
+  display:none!important;
+}
+
+/* Compact the notice type only. Do not shrink Player 1 HUD chrome on a portrait phone. */
+@media (max-width:520px){
+  .mz-ss-note{font-size:11px;padding:7px 8px}
+}

@@ -1,0 +1,40 @@
+{
+  "name": "Mazzaroth The Masked Heart plot 4",
+  "description": "A medium land plot with a cabin on PLUTO (The Masked Heart) in The Mazzaroth. XRPL Testnet only. Play item, no real money value, not an investment.",
+  "image": "./pluto.jpg",
+  "nftType": "art.v0",
+  "collection": {
+    "name": "Mazzaroth Land",
+    "family": "Astro Bear"
+  },
+  "attributes": [
+    {
+      "trait_type": "Planet",
+      "value": "PLUTO"
+    },
+    {
+      "trait_type": "Plot",
+      "value": "pluto-4"
+    },
+    {
+      "trait_type": "Size",
+      "value": "medium"
+    },
+    {
+      "trait_type": "House tier",
+      "value": "cabin"
+    },
+    {
+      "trait_type": "Network",
+      "value": "XRPL Testnet"
+    },
+    {
+      "trait_type": "Value",
+      "value": "None (play item)"
+    }
+  ],
+  "planet": "pluto",
+  "plotId": "pluto-4",
+  "size": "medium",
+  "houseTier": "cabin"
+}

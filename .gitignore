@@ -1,0 +1,17 @@
+# Never commit secrets or local env
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.p8
+id_rsa
+id_rsa.pub
+id_dsa
+id_ecdsa
+id_ed25519
+*.keystore
+credentials.json
+service-account*.json
+*service_role*

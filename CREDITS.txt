@@ -1,0 +1,27 @@
+THE MAZZAROTH: CREDITS AND DATA SOURCES
+
+Earth continents
+  Natural Earth (naturalearthdata.com), 1:50m land polygons (ne_50m_land). Public domain.
+  "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."
+  The Earth atlas also offers a view laid out like the 1892 Gleason "New Standard Map of the World"
+  (public domain, 1892). In the game the ice wall and the lands beyond it are presented as legend.
+
+Small bodies (Chiron, Ceres, Pallas, Juno, Vesta, Hygiea, Psyche, Eros, Eris, Sedna, Haumea, Makemake,
+and the comets Halley, Hale-Bopp, Encke, Tempel-Tuttle, Swift-Tuttle)
+  Orbital elements from the NASA/JPL Small-Body Database (ssd.jpl.nasa.gov). Positions are computed
+  live with Kepler's equation and drawn on the game's compressed solar-system scale.
+  Lunar nodes and Black Moon Lilith use the standard mean-element formulas.
+
+Astro Bear animation rig
+  Quaternius Universal Animation Library, CC0 1.0 (see bear/UAL_LICENSE_CC0.txt).
+
+3D engine
+  three.js (MIT license).
+
+Anunnaki names and descriptions
+  From the Sumerian and Akkadian sources as summarized in standard references (for example the
+  Electronic Text Corpus of Sumerian Literature and Ancient Mesopotamian Gods and Goddesses).
+  The patrol, ships and stories in the game are fiction inspired by the myths.
+
+All other models, ships, worlds, textures and code were made for this game. No third-party
+characters, logos or assets from other games are used.

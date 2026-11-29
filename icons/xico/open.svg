@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs>
+<linearGradient id="openbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06331f"/><stop offset=".55" stop-color="#15803d"/><stop offset="1" stop-color="#05060f"/></linearGradient>
+<radialGradient id="openneb" cx=".75" cy=".2" r=".75"><stop offset="0" stop-color="#6ee7a1" stop-opacity=".55"/><stop offset=".5" stop-color="#6ee7a1" stop-opacity=".12"/><stop offset="1" stop-color="#6ee7a1" stop-opacity="0"/></radialGradient>
+<radialGradient id="openneb2" cx=".15" cy=".9" r=".6"><stop offset="0" stop-color="#ff5ad8" stop-opacity=".22"/><stop offset="1" stop-color="#ff5ad8" stop-opacity="0"/></radialGradient>
+<linearGradient id="opengl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="opengold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".5" stop-color="#FFD36B"/><stop offset="1" stop-color="#C98A1B"/></linearGradient>
+<linearGradient id="opency" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6FDFF"/><stop offset="1" stop-color="#4FC3F7"/></linearGradient>
+<radialGradient id="openorb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".25" stop-color="#6ee7a1"/><stop offset="1" stop-color="#06331f"/></radialGradient>
+<filter id="openglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="opensh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".55"/></filter>
+<clipPath id="openc"><rect width="128" height="128" rx="28"/></clipPath>
+</defs>
+<g clip-path="url(#openc)">
+<rect width="128" height="128" fill="url(#openbg)"/>
+<rect width="128" height="128" fill="url(#openneb)"/>
+<rect width="128" height="128" fill="url(#openneb2)"/>
+<circle cx="43" cy="12" r="1.40" fill="#fff" opacity="0.20"/><circle cx="80" cy="33" r="0.50" fill="#fff" opacity="0.20"/><circle cx="33" cy="104" r="0.80" fill="#fff" opacity="0.50"/><circle cx="48" cy="18" r="0.50" fill="#fff" opacity="0.50"/><circle cx="12" cy="74" r="0.50" fill="#fff" opacity="0.30"/><circle cx="74" cy="119" r="1.10" fill="#fff" opacity="0.70"/><circle cx="26" cy="111" r="1.10" fill="#fff" opacity="0.20"/><circle cx="95" cy="8" r="1.40" fill="#fff" opacity="0.40"/><circle cx="101" cy="34" r="0.80" fill="#fff" opacity="0.50"/><circle cx="29" cy="41" r="0.80" fill="#fff" opacity="0.20"/><circle cx="45" cy="9" r="0.80" fill="#fff" opacity="0.40"/><circle cx="46" cy="95" r="1.10" fill="#fff" opacity="0.60"/>
+<ellipse cx="64" cy="70" rx="70" ry="20" transform="rotate(-18 64 70)" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.5"/>
+<ellipse cx="64" cy="70" rx="54" ry="14" transform="rotate(-18 64 70)" fill="none" stroke="#6ee7a1" stroke-opacity=".18" stroke-width="1"/>
+<circle cx="64.0" cy="7.0" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="92.5" cy="14.6" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="113.4" cy="35.5" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="121.0" cy="64.0" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="113.4" cy="92.5" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="92.5" cy="113.4" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="64.0" cy="121.0" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="35.5" cy="113.4" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="14.6" cy="92.5" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="7.0" cy="64.0" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="14.6" cy="35.5" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="35.5" cy="14.6" r="1.6" fill="#FFD36B" opacity=".75"/>
+<path d="M0 0h128v50C96 60 32 60 0 50z" fill="url(#opengl)"/>
+</g>
+<g filter="url(#opensh)"><g filter="url(#openglow)" stroke-linecap="round" stroke-linejoin="round"><path d="M30 100V46l34-20 34 20v54z" fill="#0b0b22" fill-opacity=".5" stroke="#ffffff" stroke-width="4"/><rect x="50" y="62" width="28" height="38" rx="4" fill="url(#openorb)" stroke="#9FF3FF" stroke-width="2"/><circle cx="94" cy="38" r="16" fill="#00C853" stroke="#fff" stroke-width="3"/><path d="M94 30v16M86 38h16" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M28 100h72" fill="none" stroke="url(#opengold)" stroke-width="5"/><circle cx="72" cy="82" r="2.5" fill="#FFD36B"/></g></g>
+<rect x="1" y="1" width="126" height="126" rx="27" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="2"/>
+<rect x="4" y="4" width="120" height="120" rx="24" fill="none" stroke="#FFD36B" stroke-opacity=".18" stroke-width="1"/>
+</svg>

@@ -1,0 +1,40 @@
+{
+  "name": "Mazzaroth New Terra plot 1",
+  "description": "A starter land plot with a cottage on EARTH (New Terra) in The Mazzaroth. XRPL Testnet only. Play item, no real money value, not an investment.",
+  "image": "./earth.jpg",
+  "nftType": "art.v0",
+  "collection": {
+    "name": "Mazzaroth Land",
+    "family": "Astro Bear"
+  },
+  "attributes": [
+    {
+      "trait_type": "Planet",
+      "value": "EARTH"
+    },
+    {
+      "trait_type": "Plot",
+      "value": "earth-1"
+    },
+    {
+      "trait_type": "Size",
+      "value": "starter"
+    },
+    {
+      "trait_type": "House tier",
+      "value": "cottage"
+    },
+    {
+      "trait_type": "Network",
+      "value": "XRPL Testnet"
+    },
+    {
+      "trait_type": "Value",
+      "value": "None (play item)"
+    }
+  ],
+  "planet": "earth",
+  "plotId": "earth-1",
+  "size": "starter",
+  "houseTier": "cottage"
+}

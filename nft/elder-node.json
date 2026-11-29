@@ -1,0 +1,8 @@
+{
+  "name": "Elder Node badge",
+  "description": "A soulbound (non-transferable) XRPL testnet NFT. It marks the Elder Nodes honor title in Mazzaroth and is the key to the Elder Trophy Hall. It does not add vote weight or any combat stat.",
+  "soulbound": true,
+  "transferable": false,
+  "collection": "Mazzaroth Elder Nodes",
+  "network": "XRPL testnet"
+}

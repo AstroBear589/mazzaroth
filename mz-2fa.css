@@ -1,0 +1,248 @@
+/* mz-2fa: authenticator 2FA in the Security app. Xaman-like dark styling. */
+#mz-2fa-card, .mz-2fa-card, #mz-2fa-modal .mz-2fa-sheet {
+  background: #1E1E28;
+  color: #fff;
+  border: 1px solid rgba(41, 98, 255, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 0 0 10px;
+  box-sizing: border-box;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#mz-2fa-card h4, .mz-2fa-card h4, #mz-2fa-modal h4 {
+  margin: 0 0 8px;
+  font: 700 15px/1.2 system-ui, sans-serif;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+.mz-2fa-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+}
+.mz-2fa-label {
+  font: 700 14px/1.2 system-ui, sans-serif;
+  color: #fff;
+}
+.mz-2fa-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 28px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font: 700 12px/1 system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+.mz-2fa-status[data-on="1"] {
+  background: #14301f;
+  color: #21E46B;
+  border-color: #21E46B;
+}
+.mz-2fa-status[data-on="0"] {
+  background: #2a2a33;
+  color: #c8c8d0;
+  border-color: #3a3a48;
+}
+.mz-2fa-notice, .mz-2fa-tip, .mz-2fa-err, .mz-2fa-ok {
+  margin: 8px 0;
+  font: 13px/1.45 system-ui, sans-serif;
+}
+.mz-2fa-notice { color: #f0c75e; }
+.mz-2fa-tip { color: #d0d0dc; }
+.mz-2fa-err { color: #ff8a8a; }
+.mz-2fa-ok { color: #21E46B; }
+.mz-2fa-mut { color: #a8a8b8; font-size: 13px; margin: 6px 0; }
+.mz-2fa-actions, .mz-2fa-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 0;
+}
+.mz-2fa-btn, #mz-2fa-modal button, #mz-2fa-card button, .mz-2fa-card button {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  min-height: 44px;
+  font: 700 14px/1 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  background: #2962FF;
+  color: #fff;
+}
+.mz-2fa-btn.alt, #mz-2fa-card button.alt, .mz-2fa-card button.alt, #mz-2fa-modal button.alt {
+  background: #12121a;
+  color: #fff;
+  border: 1px solid #2962FF;
+}
+.mz-2fa-btn.danger, #mz-2fa-card button.danger, .mz-2fa-card button.danger {
+  background: #3a1218;
+  color: #ffb3b3;
+  border: 1px solid #a33;
+}
+.mz-2fa-btn:disabled, #mz-2fa-card button:disabled, #mz-2fa-modal button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mz-2fa-input, #mz-2fa-card input, .mz-2fa-card input, #mz-2fa-modal input {
+  background: #000;
+  color: #fff;
+  border: 1px solid #3a3a48;
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+  font: 16px/1.2 system-ui, sans-serif;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+}
+.mz-2fa-code {
+  letter-spacing: 0.28em;
+  text-align: center;
+  font: 700 20px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  max-width: 200px;
+}
+.mz-2fa-qr {
+  display: block;
+  width: 180px;
+  height: 180px;
+  max-width: 100%;
+  margin: 10px auto;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.mz-2fa-keybox {
+  background: #000;
+  border: 1px dashed #3a3a48;
+  border-radius: 10px;
+  padding: 10px;
+  margin: 8px 0;
+  word-break: break-all;
+  font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #e8e8f0;
+}
+.mz-2fa-keybox[hidden], .mz-2fa-details[hidden] { display: none !important; }
+.mz-2fa-info {
+  margin: 8px 0;
+}
+.mz-2fa-info-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mz-2fa-info-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: #c8c8d0;
+  font: 13px/1.45 system-ui, sans-serif;
+}
+.mz-2fa-i {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(41, 98, 255, 0.7);
+  background: #12121a;
+  color: #8cb0ff;
+  font: 700 16px/1 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mz-2fa-i[aria-expanded="true"] {
+  background: #2962FF;
+  color: #fff;
+}
+.mz-2fa-details {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #3a3a48;
+  border-radius: 8px;
+  background: #000;
+  color: #d0d0dc;
+  font: 13px/1.45 system-ui, sans-serif;
+}
+#mz-2fa-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 24150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+  padding: 16px;
+  box-sizing: border-box;
+}
+#mz-2fa-modal[hidden] { display: none !important; }
+#mz-2fa-modal .mz-2fa-sheet {
+  width: min(420px, 100%);
+  max-height: min(90vh, 640px);
+  overflow: auto;
+  background: #1E1E28;
+  color: #fff;
+}
+#mz-pm .mz-ph-hosted #mz-2fa-card,
+#mz-pm #mz-2fa-card,
+#mz-pm #mz-2fa-modal {
+  position: relative;
+  inset: auto;
+  background: transparent;
+  padding: 0;
+}
+#mz-pm #mz-2fa-modal {
+  background: rgba(0, 0, 0, 0.55);
+  inset: 0;
+  position: absolute;
+  border-radius: 0;
+}
+#mz-sec #mz-2fa-card {
+  max-width: none;
+  width: auto;
+}
+@media (max-width: 400px) {
+  .mz-2fa-qr { width: 150px; height: 150px; }
+}
+a.mz-2fa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.mz-2fa-keybox {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mz-2fa-keybox[data-masked="0"] {
+  user-select: text;
+  -webkit-user-select: text;
+  letter-spacing: 0.04em;
+}
+.mz-2fa-qrwrap[hidden] { display: none !important; }
+.mz-2fa-qrwrap { text-align: center; margin: 8px 0; }
+@media (max-width: 700px), (pointer: coarse) {
+  .mz-2fa-actions .mz-2fa-btn,
+  a.mz-2fa-btn {
+    width: 100%;
+    max-width: 320px;
+  }
+}

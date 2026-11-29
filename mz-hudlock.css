@@ -1,0 +1,19 @@
+/* MZ HUD LOCK (protected). Loaded last, at the end of <body>.
+   The user asked that the in-play HUDs keep their original look and are all present, and never change.
+   Original look baseline: /workspace/mz-hud-work/hud-baseline.json (032d38q era).
+   Before any preview publish, run: node /workspace/mz-hud-work/hud-lock-check.js <staged url>
+   Do not restyle, move, or hide these ids in another layer. This block only guarantees they are
+   not hidden during play. It does not change their look. Menus, pause, title and loading still hide them. */
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-hud-block):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #hud,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-hud-block):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #hud-tl,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-hud-block):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #hud-tr,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-hud-block):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #mz-tnrow,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-hud-block):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #mz-seal,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-hud-block):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #vit,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-hud-block):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #hp-bar,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-hud-block):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #pw-bar,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-hud-block):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #minimap,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-hud-block):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #mz45-petbtn.on,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-hud-block):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #mz-viewbtn {
+  visibility: visible !important;
+}

@@ -1,0 +1,40 @@
+{
+  "name": "Mazzaroth Ringlock plot 3",
+  "description": "A small land plot with a cottage on SATURN (Ringlock) in The Mazzaroth. XRPL Testnet only. Play item, no real money value, not an investment.",
+  "image": "./saturn.jpg",
+  "nftType": "art.v0",
+  "collection": {
+    "name": "Mazzaroth Land",
+    "family": "Astro Bear"
+  },
+  "attributes": [
+    {
+      "trait_type": "Planet",
+      "value": "SATURN"
+    },
+    {
+      "trait_type": "Plot",
+      "value": "saturn-3"
+    },
+    {
+      "trait_type": "Size",
+      "value": "small"
+    },
+    {
+      "trait_type": "House tier",
+      "value": "cottage"
+    },
+    {
+      "trait_type": "Network",
+      "value": "XRPL Testnet"
+    },
+    {
+      "trait_type": "Value",
+      "value": "None (play item)"
+    }
+  ],
+  "planet": "saturn",
+  "plotId": "saturn-3",
+  "size": "small",
+  "houseTier": "cottage"
+}

@@ -1,0 +1,40 @@
+{
+  "name": "Mazzaroth Aurelia plot 4",
+  "description": "A medium land plot with a cabin on VENUS (Aurelia) in The Mazzaroth. XRPL Testnet only. Play item, no real money value, not an investment.",
+  "image": "./venus.jpg",
+  "nftType": "art.v0",
+  "collection": {
+    "name": "Mazzaroth Land",
+    "family": "Astro Bear"
+  },
+  "attributes": [
+    {
+      "trait_type": "Planet",
+      "value": "VENUS"
+    },
+    {
+      "trait_type": "Plot",
+      "value": "venus-4"
+    },
+    {
+      "trait_type": "Size",
+      "value": "medium"
+    },
+    {
+      "trait_type": "House tier",
+      "value": "cabin"
+    },
+    {
+      "trait_type": "Network",
+      "value": "XRPL Testnet"
+    },
+    {
+      "trait_type": "Value",
+      "value": "None (play item)"
+    }
+  ],
+  "planet": "venus",
+  "plotId": "venus-4",
+  "size": "medium",
+  "houseTier": "cabin"
+}

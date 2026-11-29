@@ -1,0 +1,172 @@
+/* mz-info: short summary plus an i button for extra detail.
+   No em or en dashes in player-facing copy (this file is CSS only). */
+.mz-info{
+  display:block;
+  margin:0 0 8px;
+  color:inherit;
+  font:inherit;
+  line-height:1.4;
+}
+.mz-info-line{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+}
+.mz-info-summary,
+.mz-info-legal{
+  flex:1 1 auto;
+  min-width:0;
+  margin:0;
+}
+.mz-info-legal{
+  color:inherit;
+}
+.mz-info-btn{
+  appearance:none;
+  -webkit-appearance:none;
+  flex:0 0 auto;
+  box-sizing:border-box;
+  width:40px;
+  height:40px;
+  min-width:40px;
+  min-height:40px;
+  padding:0;
+  margin:0;
+  border-radius:50%;
+  border:1px solid rgba(240,199,94,.55);
+  background:#1c2744;
+  color:#f0c75e;
+  font:700 16px/1 system-ui,sans-serif;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:rgba(240,199,94,.35);
+}
+.mz-info-btn:hover,
+.mz-info-btn:focus{
+  outline:2px solid #f0c75e;
+  outline-offset:2px;
+  border-color:#f0c75e;
+}
+.mz-info-btn[aria-expanded="true"]{
+  background:#f0c75e;
+  color:#141414;
+}
+.mz-info-details{
+  margin:8px 0 0;
+  padding:8px 10px;
+  border:1px solid rgba(154,168,196,.25);
+  border-radius:8px;
+  background:rgba(8,14,28,.65);
+  color:inherit;
+  font:inherit;
+  line-height:1.45;
+  max-width:100%;
+  overflow:auto;
+}
+.mz-info-details[hidden]{
+  display:none !important;
+}
+#mz-econ-live-ticker{
+  position:relative;
+  margin:8px 0;
+  padding:8px 10px;
+  border:1px solid rgba(240,199,94,.35);
+  border-radius:8px;
+  background:rgba(8,14,28,.85);
+  color:#eef2fa;
+  font:13px/1.35 system-ui,sans-serif;
+  box-sizing:border-box;
+}
+#mz-econ-live-ticker .mz-elt-head{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+}
+#mz-econ-live-ticker .mz-elt-head-text{
+  flex:1 1 auto;
+  min-width:0;
+}
+#mz-econ-live-ticker .mz-elt-legal{
+  margin:6px 0 0;
+  color:#eef2fa;
+  font-size:13px;
+  line-height:1.4;
+}
+#mz-econ-live-ticker .row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 8px;
+  margin-top:8px;
+  min-height:40px;
+}
+#mz-econ-live-ticker .mz-res{
+  margin-top:8px;
+  color:#eef2fa;
+  font-size:12.5px;
+  line-height:1.4;
+}
+#mz-econ-live-ticker .mz-res-w{
+  appearance:none;
+  border:1px solid rgba(154,168,196,.25);
+  background:#152038;
+  color:#eef2fa;
+  border-radius:6px;
+  padding:8px 10px;
+  min-height:40px;
+  font:12px system-ui,sans-serif;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+#mz-econ-live-ticker .mz-res-w.on{
+  border-color:#f0c75e;
+  color:#f0c75e;
+}
+#mz-econ-live-ticker .mz-elt-load{
+  color:#9aa8c4;
+}
+html.mz-xapp .mz-info,
+html.mz-xapp .mz-info-summary,
+html.mz-xapp .mz-info-legal,
+html.mz-xapp .mz-info-details,
+html.mz-xapp #mz-econ-live-ticker,
+html.mz-xapp #mz-econ-live-ticker .mut,
+html.mz-xapp #mz-econ-live-ticker .mz-elt-legal,
+html.mz-xapp #mz-econ-live-ticker .mz-info-legal,
+html.mz-xapp #mz-econ-live-ticker .mz-info-summary,
+html.mz-xapp #mz-econ-live-ticker .mz-res{
+  font-size:16px;
+  line-height:1.4;
+}
+html.mz-xapp .mz-info-btn,
+html.mz-xapp #mz-econ-live-ticker .mz-res-w,
+html.mz-xapp #mz-rlusd-trust,
+html.mz-xapp #mz-econ-guide-dl{
+  min-height:40px;
+  min-width:40px;
+  font-size:16px;
+}
+
+#mz-pm .mz-info-btn,
+#mz-pw .mz-info-btn,
+#mz-mk .mz-info-btn,
+.pm-body .mz-info-btn{
+  width:40px;
+  height:40px;
+  min-width:40px;
+  min-height:40px;
+}
+#mz-pw .mz-info-details,
+#mz-mk .mz-info-details{
+  background:#f4f5f7;
+  color:#141414;
+  border-color:#d8dce3;
+}
+#mz-pw .mz-info-btn{
+  background:#0B5CFF;
+  color:#fff;
+  border-color:#0B5CFF;
+}
+#mz-pw .mz-info-btn[aria-expanded="true"]{
+  background:#111;
+  color:#fff;
+}

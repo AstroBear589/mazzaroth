@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Risk disclosure and market rules | PREVIEW The Mazzaroth</title>
+<style>
+  html,body{margin:0;background:#100c1c;color:#eef0ff;font:16px/1.55 system-ui,sans-serif}
+  main{max-width:780px;margin:0 auto;padding:24px 20px 56px}
+  h1{font-size:28px;color:#fff8e6;margin:.3em 0 .2em}h2{font-size:19px;color:#e0c07a;margin-top:1.6em}h3{font-size:16px;color:#f2e2b6;margin-top:1.2em}
+  a{color:#9ad0ff}ul,ol{padding-left:1.25em}li{margin:.25em 0}.tag{letter-spacing:.12em;font-size:11px;color:#9ad0ff}
+  .rw{color:#ffd36b}.box{border:1px solid #3a3350;background:#171128;border-radius:10px;padding:12px 14px;margin:14px 0}.sum{border-color:#b88a1a;background:#241a07}
+  nav.legal{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px;font-size:14px}nav.legal a.on{color:#fff8e6;text-decoration:none;font-weight:700}
+  .toc{columns:2;font-size:14px}.toc a{display:block;margin:2px 0}.ph{background:#2a2410;color:#ffe49a;padding:0 4px;border-radius:4px;white-space:nowrap}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid #2f2845;padding:6px 8px;text-align:left;vertical-align:top}th{background:#1a1430;color:#e0c07a}
+  .draft{font-size:13px;color:#c9c2e0}footer{margin-top:2.2em;font-size:13px;color:#a9a2c4}
+  @media(max-width:600px){.toc{columns:1}}
+</style>
+</head>
+<body>
+<main>
+<div class="tag">PREVIEW, NOT LIVE, TESTNET ONLY</div>
+<h1>Risk disclosure and market rules</h1>
+<nav class="legal"><a href="terms.html">Terms of Use</a> <a href="risk.html" class="on">Risk disclosure and market rules</a> <a href="privacy.html">Privacy policy</a> <a href="creators.html">Creator marketplace terms</a> <a href="operators.html">Plug-and-play operator terms</a> <a href="./">Back to the game</a></nav>
+<p class="draft">Last updated Nov 29, 2026. Plain-language draft. It has not been reviewed by a lawyer yet. Items in <span class="ph">[brackets]</span> are placeholders to be filled in before any live or real-money launch.</p>
+<p class="rw">The Mazzaroth is a game on the XRPL Testnet. Test XRP is called TestXRP. TestXRP, planet coins, Stardust and testnet NFTs have no real money value. This page explains how the markets in the game behave and what can go wrong, in the same way the risk pages of big exchanges do.</p><div class="box sum"><b>Plain summary.</b> The markets here are built to feel like a real exchange. They are open 24 hours a day, 7 days a week. There are no circuit breakers and no trading halts for big moves. If a price pumps or dumps, it trades. If you lose test money, it is the same loss you would have taken on a real exchange, and it is your loss. The only time selling pauses is when the price feeds disagree with each other, and then it pauses for that one coin only and we post a notice. Nothing here is financial advice.</div><div class="box"><b>On this page</b><div class="toc"><a href="#s1">1. What this game is, and what it is not</a><a href="#s2">2. Real money and casino features are locked</a><a href="#s3">3. How the markets work</a><a href="#s4">4. Open 24/7, no circuit breakers, no halts for big moves</a><a href="#s5">5. You can lose everything you put in, and the loss is yours</a><a href="#s6">6. The index price and the price feeds</a><a href="#s7">7. When selling pauses: only when the feeds disagree</a><a href="#s8">8. Order price band</a><a href="#s9">9. Rollbacks: there is no promise, except for provable feed errors</a><a href="#s10">10. Liquidity pools, lending and liquidation</a><a href="#s11">11. Taxes, tips, wallets and NFTs</a><a href="#s12">12. Technical risks</a><a href="#s13">13. No financial advice</a><a href="#s14">14. Who this is for, and age</a><a href="#s15">15. Changes and contact</a></div></div>
+<h2 id="s1">1. What this game is, and what it is not</h2>
+<p>The Mazzaroth is a game and a classroom. It runs on the XRP Ledger Testnet. Every amount in it is play money. TestXRP is the name we use for test XRP so that nobody mistakes it for real XRP. Planet coins, Stardust, plots, pets, outfits and testnet NFTs are also play items.</p>
+<ul><li>You cannot buy, sell, cash out or redeem any of it for real money, goods or real crypto assets.</li>
+<li>Nothing in the game is a security, a deposit, an investment contract, a loan of real money, or gambling.</li>
+<li>The Mazzaroth is not a bank, broker, exchange, money transmitter or casino.</li></ul>
+<p>The markets copy how real markets behave so players can learn from them. They are not a real market.</p><h2 id="s2">2. Real money and casino features are locked</h2>
+<p>No real money feature is switched on. Casino style games, real money payouts, real money deposits and any trading with real crypto assets stay locked unless <b>all three</b> of these are true at the same time: (1) a licensed operator is plugged in and attested, (2) the game is set to mainnet, and (3) the founder flag is set by the founder. Even then, the game never holds player funds and never signs a transaction for you. It hands a request to the licensed operator, who is responsible for licensing, custody, age checks, identity checks and settlement.</p>
+<p>If that ever happens, you will see separate terms, separate disclosures and age and location checks before you can take part. This page describes the testnet game as it is today.</p><h2 id="s3">3. How the markets work</h2>
+<p>Each planet has a coin, for example Mars has MRS. Each planet coin trades against TestXRP in a pool. A pool holds some TestXRP and some of the planet coin. When you buy, you add TestXRP and take out planet coin, and the price goes up. When you sell, the reverse happens and the price goes down. This is the same idea used by many decentralized exchanges (DEXs) such as Uniswap and the XRP Ledger's own AMM.</p>
+<ul><li><b>Price impact.</b> Bigger orders move the price more. The swap window shows the price impact before you confirm.</li>
+<li><b>Fees.</b> At the time of writing, each swap pays a 0.3 percent pool fee to liquidity providers and a 0.2 percent planet trade fee to that planet's treasury. A planet DAO can change its trade fee. The fees are shown before you confirm.</li>
+<li><b>Limits.</b> A single buy is limited to 1,000 TestXRP, a single trade cannot take more than 20 percent of a pool, and there is a limit on how many trades you can send per minute. These limits protect the pools and can change.</li>
+<li><b>Trades are final.</b> Once a trade is confirmed it is done. There is no cancel button and no refund for a trade you later regret.</li></ul><h2 id="s4">4. Open 24/7, no circuit breakers, no halts for big moves</h2>
+<p>Crypto markets never close and neither do these. Like Coinbase, Kraken, Binance and the XRPL DEX, we do not stop trading because a price moved fast. If a coin rises 50 percent or falls 60 percent in an hour because the real-world prices did, you can buy and sell all the way through it. We do not cap daily moves, we do not use limit up or limit down rules, and we do not close the market for the night or the weekend.</p>
+<p>Stock-heavy baskets can follow the real stock market and drift more slowly outside regular hours, because that is what the real prices do. That is not a halt.</p><h2 id="s5">5. You can lose everything you put in, and the loss is yours</h2>
+<p>Prices can fall sharply and quickly. Planet coins can go to a tiny fraction of what you paid. You may not be able to sell at the price you saw. You can lose all of the test money you put into a coin. The Mazzaroth does not protect you from market losses, does not guarantee a minimum price, and does not reimburse you for a trade that simply went the wrong way.</p>
+<p>The design goal is plain: if a player loses test money here, it is the same loss they would have taken on any real exchange. Slippage, price impact, fees, being early or late, and other players trading before you are all part of a market. Past price moves do not predict future ones.</p><h2 id="s6">6. The index price and the price feeds</h2>
+<p>Planet coin prices follow the real world. Each planet has a basket of real assets (coins, XRPL tokens and tokenized stocks). We read their prices from several public sources and blend them into an <b>index price</b>. Think of it as the reference price that a leveraged exchange would use so that one broken source cannot spike everything.</p>
+<ol><li>For each real asset we collect prices from several feeds. At the time of writing these are CoinGecko, CoinPaprika, Coinbase's public rates and the XRPL DEX order book (for XRP), and CoinMarketCap when its key is switched on.</li>
+<li>The index price for that asset is the <b>median</b> of the feeds that agree.</li>
+<li>A feed that is more than <b>5 percent</b> away from the median is treated as an outlier and thrown out of the index price.</li>
+<li>The planet's basket price is built from those index prices, and the pool price follows it in small steps (no more than 3 percent per update), the way an arbitrage trader would pull a DEX pool toward the market price.</li></ol>
+<p>These feeds belong to other companies and networks. They can be late, wrong, rate limited or offline, and we do not control them. We do not promise that any price shown is accurate, complete or current. Prices shown for real assets are information only.</p><h2 id="s7">7. When selling pauses: only when the feeds disagree</h2>
+<p>A fast move is not a reason to pause. A broken price is. Selling for one coin pauses only when its price feeds disagree with each other in a way a median cannot safely fix. Specifically, selling pauses for that planet coin when either of these is true:</p>
+<ul><li>one or more feeds are more than <b>25 percent</b> away from the others on assets that make up about <b>8 percent or more</b> of that planet's basket; or</li>
+<li>no two feeds agree with each other.</li></ul>
+<p>If all feeds agree that a price went up 45 percent, that is a real move, and it trades.</p>
+<h3>What a pause looks like</h3>
+<ul><li>It is <b>per coin</b>. Only that one coin is affected. Every other market stays open.</li>
+<li>Buying that coin stays open. Only selling pauses.</li>
+<li>The pool price is held where it was, so a bad price cannot move it.</li>
+<li>You see a <b>Price feed check</b> badge next to the coin and a <b>Market status</b> notice, for example: "MRS-TestXRP selling paused while price feeds sync." The Market status panel lists every paused market, when it paused and when it resumed.</li>
+<li>Selling resumes by itself after the feeds agree for 3 checks in a row. The panel then shows the pause and its resume time.</li></ul>
+<p>A pause can stop you from selling for some time. We do not promise that you can sell at any moment, and the price when selling resumes can be different from the price when it paused. A pause is a protection against a bad price. It is not a promise of a good price.</p><h2 id="s8">8. Order price band</h2>
+<p>Big exchanges reject an order that is placed far from the current market price, so that a typo or a thin book cannot fill at a wild price. We do the same. If an order would fill more than <b>10 percent</b> away from the current market price of that coin (which follows the index price), it is rejected with a message such as "Order price band: this order would fill more than 10 percent away from the current MRS-TestXRP market price. Try a smaller order." You can send the order in smaller pieces. The band can change.</p><h2 id="s9">9. Rollbacks: there is no promise, except for provable feed errors</h2>
+<p>We do not reverse trades because the price moved against you, because you made a mistake, because you misjudged a fee or the price impact, or because someone else traded before you. Market losses are final.</p>
+<p>There is one narrow exception. Trades made <b>while a coin was paused</b> because its feeds disagreed are logged with an episode number. If, after review, the operator finds that a feed was <b>provably wrong</b> in that episode (for example, one feed was far off the others and the later record shows the others were right), the operator <i>may</i> reverse the logged trades from that episode. This is how a reversal works:</p>
+<ol><li>The operator first runs a dry run that lists the trades and the players, with no changes.</li>
+<li>If the operator goes ahead, each logged trade is undone: you get back the TestXRP you paid, and the planet coin you received is taken back, but only up to what you still hold. If you have already sold or moved some of it, we cannot take back more than you have, and the shortfall is not chased.</li>
+<li>The pool, its fees, its volume counters and the planet treasury cut are put back to where they were before those trades.</li>
+<li>Each reversal is written to the server log.</li></ol>
+<p>Only the operator can start a rollback. There is no self-service button for players. A rollback is not guaranteed, may take time, applies to the whole episode and not to one player, and does not cover trades made while no pause was posted.</p><h2 id="s10">10. Liquidity pools, lending and liquidation</h2>
+<p><b>Providing liquidity.</b> When you add to a pool, you earn a share of fees but you take on the risk that the price of the planet coin moves away from where you added it. This is often called impermanent loss, and it can leave you with less than if you had simply held. You can lose money providing liquidity.</p>
+<p><b>Lending.</b> Ledger Lending and the in-game lending markets are play-money lessons. If you borrow, you lock collateral. If the value of your collateral falls, or you do not repay on time, your collateral can be <b>liquidated</b>, which means it is taken and sold to cover the loan, and you lose it. Liquidation can happen quickly and at a bad price. Interest builds over time. The lending model in the game is a simplified teaching model and is not how the real XRPL Lending Protocol works.</p>
+<p>Lending and liquidation do not pause during a price feed check. If a coin is paused, you may be unable to sell it to meet a loan, and your position can still be liquidated. Do not borrow more than you are willing to lose.</p><h2 id="s11">11. Taxes, tips, wallets and NFTs</h2>
+<ul><li><b>Taxes in the game.</b> Planet trade fees and small plot taxes are game rules that fund planet treasuries. The Tax and Entity tool and the CSV export are lessons. They are not tax documents and not tax advice. Testnet amounts are not real income.</li>
+<li><b>Tips.</b> Tips and donations to creators or to Astro Bear are voluntary and are not refundable. Testnet tips have no value.</li>
+<li><b>Wallets.</b> Wallets such as Xaman, Crossmark and Joey Wallet are made by other companies, and their own terms apply. The game never asks for your seed or private key. Do not type a seed into any website. Transactions on a public ledger are permanent.</li>
+<li><b>NFTs.</b> A testnet NFT is a public record on the XRPL Testnet. It may be permanent. It has no promised value, and nobody has to buy it from you. See the Creator marketplace terms for items that creators make and sell.</li></ul><h2 id="s12">12. Technical risks</h2>
+<ul><li>The game, its servers, the databases, the feeds and the XRPL Testnet can go down, lag, reset or change without notice. A testnet may be wiped.</li>
+<li>Prices on your screen can be a few seconds behind. Other players can trade before you.</li>
+<li>Bugs can happen. If we find that a bug broke a market, we may pause that market, fix it, and in rare cases correct the records.</li>
+<li>Your device, your network and your wallet are your responsibility.</li></ul><h2 id="s13">13. No financial advice</h2>
+<p>Nothing in the game, on this page or in our posts is financial, investment, legal or tax advice, or a recommendation to buy or sell any asset. We are not your adviser or broker, and we owe you no duty to advise. Talk to a qualified professional before making real decisions with real money. The real-world prices shown are for the learning purpose of the game.</p><h2 id="s14">14. Who this is for, and age</h2>
+<p>You must be at least 13 to play. If you are under 18, a parent or guardian must be okay with you playing. Real-money features, if they ever exist, will have their own age rule, which will be at least 18 (or older where the law says so) and will be checked by the licensed operator. Younger player mode keeps real money off for good.</p><h2 id="s15">15. Changes and contact</h2>
+<p>We may update this page when the markets, the guard or the law change. The date at the top shows the last update. Continuing to play after an update means you accept it. Questions: <a href="mailto:legal@astrobear589.com">legal@astrobear589.com</a>.</p><footer><p>Last updated Nov 29, 2026. Contact: <a href="mailto:legal@astrobear589.com">legal@astrobear589.com</a>. The Mazzaroth is a fan-made game by Astro Bear. Not an official XRP Ledger Foundation, Ripple, Coinbase, Kraken, Binance or Uniswap product, and not affiliated with any of them. Names of exchanges are used only to describe how markets commonly work.</p></footer>
+<!-- Contact routing updated Nov 29, 2026 -->
+</main>
+</body>
+</html>

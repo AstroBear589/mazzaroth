@@ -1,0 +1,40 @@
+{
+  "name": "Mazzaroth Heart of the Sun plot 5",
+  "description": "A large land plot with a villa on SUN (Heart of the Sun) in The Mazzaroth. XRPL Testnet only. Play item, no real money value, not an investment.",
+  "image": "./sun.jpg",
+  "nftType": "art.v0",
+  "collection": {
+    "name": "Mazzaroth Land",
+    "family": "Astro Bear"
+  },
+  "attributes": [
+    {
+      "trait_type": "Planet",
+      "value": "SUN"
+    },
+    {
+      "trait_type": "Plot",
+      "value": "sun-5"
+    },
+    {
+      "trait_type": "Size",
+      "value": "large"
+    },
+    {
+      "trait_type": "House tier",
+      "value": "villa"
+    },
+    {
+      "trait_type": "Network",
+      "value": "XRPL Testnet"
+    },
+    {
+      "trait_type": "Value",
+      "value": "None (play item)"
+    }
+  ],
+  "planet": "sun",
+  "plotId": "sun-5",
+  "size": "large",
+  "houseTier": "villa"
+}

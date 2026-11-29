@@ -1,0 +1,40 @@
+{
+  "name": "Mazzaroth Atlantis plot 5",
+  "description": "A large land plot with a villa on ATLANTIS (Atlantis) in The Mazzaroth. XRPL Testnet only. Play item, no real money value, not an investment.",
+  "image": "./atlantis.jpg",
+  "nftType": "art.v0",
+  "collection": {
+    "name": "Mazzaroth Land",
+    "family": "Astro Bear"
+  },
+  "attributes": [
+    {
+      "trait_type": "Planet",
+      "value": "ATLANTIS"
+    },
+    {
+      "trait_type": "Plot",
+      "value": "atlantis-5"
+    },
+    {
+      "trait_type": "Size",
+      "value": "large"
+    },
+    {
+      "trait_type": "House tier",
+      "value": "villa"
+    },
+    {
+      "trait_type": "Network",
+      "value": "XRPL Testnet"
+    },
+    {
+      "trait_type": "Value",
+      "value": "None (play item)"
+    }
+  ],
+  "planet": "atlantis",
+  "plotId": "atlantis-5",
+  "size": "large",
+  "houseTier": "villa"
+}

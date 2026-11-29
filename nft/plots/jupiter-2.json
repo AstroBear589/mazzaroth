@@ -1,0 +1,40 @@
+{
+  "name": "Mazzaroth Jovian Campus plot 2",
+  "description": "A small land plot with a cottage on JUPITER (Jovian Campus) in The Mazzaroth. XRPL Testnet only. Play item, no real money value, not an investment.",
+  "image": "./jupiter.jpg",
+  "nftType": "art.v0",
+  "collection": {
+    "name": "Mazzaroth Land",
+    "family": "Astro Bear"
+  },
+  "attributes": [
+    {
+      "trait_type": "Planet",
+      "value": "JUPITER"
+    },
+    {
+      "trait_type": "Plot",
+      "value": "jupiter-2"
+    },
+    {
+      "trait_type": "Size",
+      "value": "small"
+    },
+    {
+      "trait_type": "House tier",
+      "value": "cottage"
+    },
+    {
+      "trait_type": "Network",
+      "value": "XRPL Testnet"
+    },
+    {
+      "trait_type": "Value",
+      "value": "None (play item)"
+    }
+  ],
+  "planet": "jupiter",
+  "plotId": "jupiter-2",
+  "size": "small",
+  "houseTier": "cottage"
+}

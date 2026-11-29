@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs>
+<linearGradient id="taxbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#062a22"/><stop offset=".55" stop-color="#0f766e"/><stop offset="1" stop-color="#05060f"/></linearGradient>
+<radialGradient id="taxneb" cx=".75" cy=".2" r=".75"><stop offset="0" stop-color="#7ad0a8" stop-opacity=".55"/><stop offset=".5" stop-color="#7ad0a8" stop-opacity=".12"/><stop offset="1" stop-color="#7ad0a8" stop-opacity="0"/></radialGradient>
+<radialGradient id="taxneb2" cx=".15" cy=".9" r=".6"><stop offset="0" stop-color="#ff5ad8" stop-opacity=".22"/><stop offset="1" stop-color="#ff5ad8" stop-opacity="0"/></radialGradient>
+<linearGradient id="taxgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="taxgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".5" stop-color="#FFD36B"/><stop offset="1" stop-color="#C98A1B"/></linearGradient>
+<linearGradient id="taxcy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6FDFF"/><stop offset="1" stop-color="#4FC3F7"/></linearGradient>
+<radialGradient id="taxorb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".25" stop-color="#7ad0a8"/><stop offset="1" stop-color="#062a22"/></radialGradient>
+<filter id="taxglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="taxsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".55"/></filter>
+<clipPath id="taxc"><rect width="128" height="128" rx="28"/></clipPath>
+</defs>
+<g clip-path="url(#taxc)">
+<rect width="128" height="128" fill="url(#taxbg)"/>
+<rect width="128" height="128" fill="url(#taxneb)"/>
+<rect width="128" height="128" fill="url(#taxneb2)"/>
+<circle cx="39" cy="27" r="1.40" fill="#fff" opacity="0.70"/><circle cx="36" cy="62" r="0.50" fill="#fff" opacity="0.30"/><circle cx="12" cy="112" r="0.50" fill="#fff" opacity="0.30"/><circle cx="14" cy="34" r="1.10" fill="#fff" opacity="0.40"/><circle cx="81" cy="12" r="0.80" fill="#fff" opacity="0.20"/><circle cx="33" cy="103" r="0.80" fill="#fff" opacity="0.60"/><circle cx="39" cy="26" r="1.40" fill="#fff" opacity="0.60"/><circle cx="101" cy="26" r="0.80" fill="#fff" opacity="0.70"/><circle cx="46" cy="96" r="1.10" fill="#fff" opacity="0.60"/><circle cx="98" cy="39" r="1.10" fill="#fff" opacity="0.40"/><circle cx="42" cy="24" r="1.10" fill="#fff" opacity="0.60"/><circle cx="102" cy="96" r="1.10" fill="#fff" opacity="0.60"/>
+<ellipse cx="64" cy="70" rx="70" ry="20" transform="rotate(-18 64 70)" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.5"/>
+<ellipse cx="64" cy="70" rx="54" ry="14" transform="rotate(-18 64 70)" fill="none" stroke="#7ad0a8" stroke-opacity=".18" stroke-width="1"/>
+<circle cx="64.0" cy="7.0" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="92.5" cy="14.6" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="113.4" cy="35.5" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="121.0" cy="64.0" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="113.4" cy="92.5" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="92.5" cy="113.4" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="64.0" cy="121.0" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="35.5" cy="113.4" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="14.6" cy="92.5" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="7.0" cy="64.0" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="14.6" cy="35.5" r="1.6" fill="#FFD36B" opacity=".75"/><circle cx="35.5" cy="14.6" r="1.6" fill="#FFD36B" opacity=".75"/>
+<path d="M0 0h128v50C96 60 32 60 0 50z" fill="url(#taxgl)"/>
+</g>
+<g filter="url(#taxsh)"><g filter="url(#taxglow)" stroke-linecap="round" stroke-linejoin="round"><path d="M32 22h46l18 18v66H32z" fill="#f4f1e6" stroke="#ffffff" stroke-width="2"/><path d="M78 22v18h18" fill="#d8d2bd"/><path d="M42 50h34M42 60h44M42 70h28" fill="none" stroke="#5b6680" stroke-width="3.5"/><circle cx="80" cy="88" r="13" fill="url(#taxgold)" stroke="#a8740e" stroke-width="2"/><path d="M74 88l4 4 8-8" fill="none" stroke="#5a3500" stroke-width="3"/><ellipse cx="40" cy="98" rx="12" ry="4" fill="url(#taxgold)"/><ellipse cx="40" cy="92" rx="12" ry="4" fill="url(#taxgold)" stroke="#a8740e" stroke-width="1"/></g></g>
+<rect x="1" y="1" width="126" height="126" rx="27" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="2"/>
+<rect x="4" y="4" width="120" height="120" rx="24" fill="none" stroke="#FFD36B" stroke-opacity=".18" stroke-width="1"/>
+</svg>

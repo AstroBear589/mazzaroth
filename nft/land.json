@@ -1,0 +1,9 @@
+{
+  "name": "Mazzaroth land plot",
+  "description": "A solar-system land or house plot from The Mazzaroth. XRPL Testnet only. No real money value. No sales.",
+  "image": "https://hearty-cottage-5pt6.here.now/og.jpg",
+  "attributes": [
+    { "trait_type": "Type", "value": "Land" },
+    { "trait_type": "Network", "value": "XRPL Testnet" }
+  ]
+}

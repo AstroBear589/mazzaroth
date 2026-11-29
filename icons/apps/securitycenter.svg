@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1c4a"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+<radialGradient id="neb" cx=".78" cy=".2" r=".7"><stop offset="0" stop-color="#FFD36B" stop-opacity=".28"/><stop offset="1" stop-color="#FFD36B" stop-opacity="0"/></radialGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="c"><rect width="128" height="128" rx="28"/></clipPath>
+</defs>
+<g clip-path="url(#c)">
+<rect width="128" height="128" fill="url(#bg)"/>
+<rect width="128" height="128" fill="url(#neb)"/>
+<circle cx="62" cy="39" r="0.95" fill="#fff" opacity="0.35"/><circle cx="108" cy="15" r="1.30" fill="#fff" opacity="0.55"/><circle cx="57" cy="38" r="1.30" fill="#fff" opacity="0.25"/><circle cx="61" cy="44" r="0.60" fill="#fff" opacity="0.25"/><circle cx="45" cy="13" r="1.30" fill="#fff" opacity="0.65"/><circle cx="112" cy="42" r="0.60" fill="#fff" opacity="0.25"/><circle cx="27" cy="12" r="1.30" fill="#fff" opacity="0.55"/>
+<ellipse cx="64" cy="128" rx="92" ry="22" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="2"/>
+<path d="M0 0h128v54C96 64 32 64 0 54z" fill="url(#gl)"/>
+</g>
+<g filter="url(#glow)" stroke-linecap="round" stroke-linejoin="round"><path d="M64 20l34 12v26c0 24-14 40-34 50-20-10-34-26-34-50V32z" fill="none" stroke="#ffffff" stroke-width="5"/><rect x="50" y="58" width="28" height="24" rx="4" fill="#FFD36B"/><path d="M56 58v-6a8 8 0 0116 0v6" fill="none" stroke="#ffffff" stroke-width="4"/><circle cx="64" cy="70" r="3" fill="#0f1c4a"/></g>
+<rect x="1" y="1" width="126" height="126" rx="27" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f2937"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+<radialGradient id="neb" cx=".78" cy=".2" r=".7"><stop offset="0" stop-color="#FFD36B" stop-opacity=".28"/><stop offset="1" stop-color="#FFD36B" stop-opacity="0"/></radialGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="c"><rect width="128" height="128" rx="28"/></clipPath>
+</defs>
+<g clip-path="url(#c)">
+<rect width="128" height="128" fill="url(#bg)"/>
+<rect width="128" height="128" fill="url(#neb)"/>
+<circle cx="30" cy="12" r="1.30" fill="#fff" opacity="0.55"/><circle cx="57" cy="27" r="1.30" fill="#fff" opacity="0.35"/><circle cx="55" cy="11" r="0.60" fill="#fff" opacity="0.65"/><circle cx="68" cy="35" r="0.95" fill="#fff" opacity="0.65"/><circle cx="30" cy="31" r="1.30" fill="#fff" opacity="0.45"/><circle cx="54" cy="33" r="1.30" fill="#fff" opacity="0.45"/><circle cx="49" cy="37" r="0.60" fill="#fff" opacity="0.35"/>
+<ellipse cx="64" cy="128" rx="92" ry="22" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="2"/>
+<path d="M0 0h128v54C96 64 32 64 0 54z" fill="url(#gl)"/>
+</g>
+<g filter="url(#glow)" stroke-linecap="round" stroke-linejoin="round"><path d="M44 26h40M44 102h40M48 26c0 22 32 26 32 38S48 86 48 102M80 26c0 22-32 26-32 38s32 22 32 38" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M54 92h20l-10-10z" fill="#FFD36B"/><path d="M56 40h16l-8 8z" fill="#FFD36B"/></g>
+<rect x="1" y="1" width="126" height="126" rx="27" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>
+</svg>

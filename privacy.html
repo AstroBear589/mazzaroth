@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Privacy policy | PREVIEW The Mazzaroth</title>
+<style>
+  html,body{margin:0;background:#100c1c;color:#eef0ff;font:16px/1.55 system-ui,sans-serif}
+  main{max-width:780px;margin:0 auto;padding:24px 20px 56px}
+  h1{font-size:28px;color:#fff8e6;margin:.3em 0 .2em}h2{font-size:19px;color:#e0c07a;margin-top:1.6em}h3{font-size:16px;color:#f2e2b6;margin-top:1.2em}
+  a{color:#9ad0ff}ul,ol{padding-left:1.25em}li{margin:.25em 0}.tag{letter-spacing:.12em;font-size:11px;color:#9ad0ff}
+  .rw{color:#ffd36b}.box{border:1px solid #3a3350;background:#171128;border-radius:10px;padding:12px 14px;margin:14px 0}.sum{border-color:#b88a1a;background:#241a07}
+  nav.legal{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px;font-size:14px}nav.legal a.on{color:#fff8e6;text-decoration:none;font-weight:700}
+  .toc{columns:2;font-size:14px}.toc a{display:block;margin:2px 0}.ph{background:#2a2410;color:#ffe49a;padding:0 4px;border-radius:4px;white-space:nowrap}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid #2f2845;padding:6px 8px;text-align:left;vertical-align:top}th{background:#1a1430;color:#e0c07a}
+  .draft{font-size:13px;color:#c9c2e0}footer{margin-top:2.2em;font-size:13px;color:#a9a2c4}
+  @media(max-width:600px){.toc{columns:1}}
+</style>
+</head>
+<body>
+<main>
+<div class="tag">PREVIEW, NOT LIVE, TESTNET ONLY</div>
+<h1>Privacy policy</h1>
+<nav class="legal"><a href="terms.html">Terms of Use</a> <a href="risk.html">Risk disclosure and market rules</a> <a href="privacy.html" class="on">Privacy policy</a> <a href="creators.html">Creator marketplace terms</a> <a href="operators.html">Plug-and-play operator terms</a> <a href="./">Back to the game</a></nav>
+<p class="draft">Last updated Nov 29, 2026. Plain-language draft. It has not been reviewed by a lawyer yet. Items in <span class="ph">[brackets]</span> are placeholders to be filled in before any live or real-money launch.</p>
+<p class="rw">This policy says what The Mazzaroth keeps about you, why, who else sees it, and how to ask us to export or delete it. The game runs on the XRPL Testnet with play money. It does not ask for a seed, a password, a payment card or your birth date.</p><div class="box sum"><b>Plain summary.</b> We keep as little as we can. No email, no birth date, no seed, no cards, no voice recordings. Online play uses an anonymous sign-in with a random id. We keep your play balances, trades and shops on our server so the economy is fair. Tax details are saved as the last 4 digits only. Public ledger records cannot be erased. You can ask us to export or delete your online data. You must be 13 or older.</div><div class="box"><b>On this page</b><div class="toc"><a href="#s1">1. Who is responsible</a><a href="#s2">2. What we collect and why</a><a href="#s3">3. Public things you should know about</a><a href="#s4">4. Who we share data with</a><a href="#s5">5. How long we keep it</a><a href="#s6">6. Your choices and rights</a><a href="#s7">7. Children</a><a href="#s8">8. Security</a><a href="#s9">9. Cookies and local storage</a><a href="#s10">10. If real money features ever launch</a><a href="#s11">11. Changes and contact</a></div></div>
+<h2 id="s1">1. Who is responsible</h2>
+<p><span class="ph">[Company legal name]</span> (<span class="ph">[Registered address]</span>, "we", "us") runs The Mazzaroth. Contact for privacy questions: <a href="mailto:legal@astrobear589.com">legal@astrobear589.com</a>. <span class="ph">[Data protection contact or representative, if required]</span></p><h2 id="s2">2. What we collect and why</h2>
+<table><tr><th>What</th><th>Why</th><th>Where it lives</th></tr>
+<tr><td>Progress and settings: graphics, controls, houses, pets, photos, a sign you choose, a Save Code you export</td><td>So your game works</td><td>On your device. Your cloud save slot only if you choose it</td></tr>
+<tr><td>Anonymous sign-in id (a random id, no email)</td><td>So the server knows which balances are yours</td><td>Supabase sign-in service. If you are not signed in, a hashed device session token is used instead</td></tr>
+<tr><td>Economy state: balances, swaps, shops, items you own, pool shares, loans, rate limit counters</td><td>To run a fair shared economy and block cheating. Online, the server is the source of truth</td><td>Our Supabase database (one table, private rows for balances and the ledger; pools and shops are public)</td></tr>
+<tr><td>Server ledger of economy events, including trades made while a coin was paused (with an episode number)</td><td>To audit the economy, find bugs and cheats, and reverse trades when a price feed was provably wrong</td><td>Private rows in the same database</td></tr>
+<tr><td>A hash of your network address with the date, for join throttles</td><td>To stop mass sign-ups and abuse</td><td>Private rows in the same database. We store a hash, not the address</td></tr>
+<tr><td>Chat and presence in planet and squad channels</td><td>So you can talk and see who is nearby</td><td>Private realtime channels. We do not keep a chat history in our database. <span class="ph">[Confirm with engineering that no chat history is stored by the realtime provider]</span></td></tr>
+<tr><td>Tax and Entity tool: entity type, display name, jurisdiction, <b>masked ID with the last 4 digits only</b>, a verified flag</td><td>A lesson in business records</td><td>Your device and your player record. A full tax ID is never stored. The field is wiped when you press Save</td></tr>
+<tr><td>Creator items: your item data, import files after cleaning, listings, what you own, reports</td><td>To run the creator marketplace and moderate it</td><td>Our database and, for review, our moderators</td></tr>
+<tr><td>Scores you choose to post, nicknames, optional leaderboards</td><td>Leaderboards</td><td>Our database; shown publicly</td></tr>
+<tr><td>Bug logs you choose to attach, and privacy requests you send</td><td>To fix problems and to answer your requests</td><td>Our database. The log never stores keys, seeds, secrets, payload contents or a birth month or day</td></tr>
+<tr><td>Technical logs: network address, browser type, time</td><td>To run and secure the service</td><td>Our hosts and service providers (here.now, Supabase)</td></tr></table>
+<p>We do not collect your birth date (if you set a sign, only the sign is saved), your email in the game, your real name, wallet seeds or private keys, passwords, payment cards or bank details. Voice is never recorded.</p><h2 id="s3">3. Public things you should know about</h2>
+<ul><li><b>Pools, prices and shops</b> are public inside the game. Shop names, taglines and items are shown to other players.</li>
+<li><b>The XRP Ledger is public and permanent.</b> If you mint a testnet NFT, make a payment or write a memo, anyone can read it, and nobody, including us, can erase it. Do not put personal details in a nickname or a memo.</li>
+<li><b>Leaderboards</b> show your nickname and score.</li></ul><h2 id="s4">4. Who we share data with</h2>
+<p>We do not sell your personal information and we do not share it for advertising. We use these service providers to run the game, and they may process technical data:</p>
+<ul><li><b>Supabase</b>: database, anonymous sign-in and realtime channels. <span class="ph">[Region and international transfer details]</span></li>
+<li><b>here.now</b>: hosting. Like most hosts, it may process network addresses to serve pages.</li>
+<li><b>Price feed providers</b>: CoinGecko, CoinPaprika, Coinbase (public rates), CoinMarketCap (when switched on) and the XRPL DEX order book. Our server asks them for public prices. We send no personal data. If our shared price feed is unavailable, your browser may ask CoinGecko, CoinPaprika or Coinbase directly, and they will see your network address, as with any website you visit.</li>
+<li><b>Wallets</b> (Xaman, Crossmark, Joey Wallet) and the <b>XRP Ledger</b>: only if you choose to connect or send something. Their own privacy policies apply.</li>
+<li><b>Kit</b>: only for the optional email list on the Astro Bear sites.</li>
+<li><b>Plug-and-play providers</b>: only if you choose to use a provider's tool, and only the data that tool needs. For tax tools, a full tax ID goes straight from you to the licensed provider and never to us.</li>
+<li>We may share data if the law requires it, to protect people or the service, or in a sale or reorganization of the project.</li></ul><h2 id="s5">5. How long we keep it</h2>
+<p>This is a test environment. We keep test economy data while the test economy runs, and we may reset or delete it when the testnet resets, when we change the game, or when you ask. Join throttle rows are short lived. Privacy request rows are kept as proof that we handled the request. <span class="ph">[Exact retention periods for each row type, to be set with counsel]</span></p><h2 id="s6">6. Your choices and rights</h2>
+<ul><li><b>Export my data.</b> In the game you can download a copy of what is saved on your device. Online, you can send an export request and we send you your player record and your shops.</li>
+<li><b>Delete my data.</b> You can delete what is on your device, and send an online delete request. A team member completes it by hand and keeps the request record. Data already written to a public ledger cannot be deleted.</li>
+<li><b>Consent panel.</b> Bug log attachment, anonymous usage stats, remote shop logos, personalized offers and voice defaults are controls you can switch. Anonymous usage stats and personalized offers are off by default.</li>
+<li><b>Younger player mode</b> turns off links, remote images, personalized offers and voice by default, keeps the chat filter on, blocks emails and phone numbers in names and chat, and keeps real money off for good.</li>
+<li>Depending on where you live (for example California, the EU or the UK), you may have the right to know what we hold, to correct it, to delete it, to restrict or object to some processing, and to complain to a regulator. We do not sell personal information. Email <a href="mailto:legal@astrobear589.com">legal@astrobear589.com</a>. We may need to confirm it is you.</li></ul><h2 id="s7">7. Children</h2>
+<p>The Mazzaroth is not for children under 13, and we do not knowingly collect personal information from them. If you are a parent or guardian and think a child under 13 gave us information, email us and we will delete what we can. Players under 18 need a parent or guardian to be okay with them playing.</p><h2 id="s8">8. Security</h2>
+<p>Balances and the server ledger are private. Players cannot write to the database directly. Every change goes through checked server functions with rate limits. Chat and names are cleaned and shown as plain text. We never keep a full EIN or SSN. No system is perfectly safe. If something goes wrong that affects you, we will tell you in plain words and, where the law requires it, tell regulators.</p><h2 id="s9">9. Cookies and local storage</h2>
+<p>We use your browser's local storage for settings, progress, your Save Code and a device session token. Online, the shared economy ignores local data for balances and prices. We do not use advertising cookies. Sign-in and email list providers may set the cookies they need.</p><h2 id="s10">10. If real money features ever launch</h2>
+<p>Real money features are locked. If a licensed operator ever turns them on, that operator will present its own privacy notice and will be responsible for identity checks, age checks, tax forms and records. We will update this policy before that happens.</p><h2 id="s11">11. Changes and contact</h2>
+<p>We may update this policy. The date at the top shows the last update. Contact: <a href="mailto:legal@astrobear589.com">legal@astrobear589.com</a>.</p><footer><p>Last updated Nov 29, 2026. Contact: <a href="mailto:legal@astrobear589.com">legal@astrobear589.com</a>. The Mazzaroth is a fan-made game by Astro Bear. Not an official XRP Ledger Foundation, Ripple, Coinbase, Kraken, Binance or Uniswap product, and not affiliated with any of them. Names of exchanges are used only to describe how markets commonly work.</p></footer>
+<!-- Contact routing updated Nov 29, 2026 -->
+</main>
+</body>
+</html>

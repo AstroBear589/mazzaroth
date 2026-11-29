@@ -1,0 +1,847 @@
+/* Mazzaroth phone menu (preview). The pause menu is the in-game phone.
+   Testnet only. No trademarked third-party marks. */
+:root{
+  --pm-gold:#F5B800;
+  --pm-gold2:#ffd36b;
+  --pm-green:#21E46B;
+  --pm-cyan:#7ad0ff;
+  --pm-ice:#bfe9ff;
+  --pm-ink:#070816;
+  --pm-panel:#0e1024;
+  --pm-violet:#b48cff;
+  --pm-safe-l:env(safe-area-inset-left,0px);
+  --pm-safe-t:env(safe-area-inset-top,0px);
+  --pm-safe-r:env(safe-area-inset-right,0px);
+  --pm-safe-b:env(safe-area-inset-bottom,0px);
+}
+
+/* mz-hud-restore: gameplay HUDs follow body state. Visible in play. Hidden on title, loading, and while the phone or pause menu is open. Do not hide #hud with body:not(.mz-inplay); that hid the bars by computed style, so play detection never turned mz-inplay on. Split-screen player 2 HUD ids are included so each half hides together. */
+html body.mz-title-on #b-h29menu,
+html body.mz-title-flow:not(.mz-inplay) #b-h29menu,
+html body.mz-pregame:not(.mz-inplay) #b-h29menu,
+html body.mz-onb:not(.mz-inplay) #b-h29menu,
+html body.tt-settings #b-h29menu,
+html body.mz-loading #b-h29menu,
+html body.mz45-loading #b-h29menu,
+html body:not(.mz-inplay) #b-h29menu,
+html body:has(#mz44-load.on) #b-h29menu{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+
+html body.mz-title-on #hud,
+html body.mz-title-on #minimap,
+html body.mz-title-on #mz-phone-hint,
+html body.mz-title-on #mz-phone-hud,
+html body.mz-title-on #mz-dex-hud,
+html body.mz-title-on #mz-lend-hud,
+html body.mz-title-on #mz45-hud2,
+html body.mz-title-on #vit-p2,
+html body.mz-title-on #minimap-p2,
+html body.mz-title-on #mz-ss-menu-p2,
+html body.mz-title-on .mz-ss-hud,
+html body.mz-title-flow:not(.mz-inplay) #hud,
+html body.mz-title-flow:not(.mz-inplay) #minimap,
+html body.mz-title-flow:not(.mz-inplay) #mz-phone-hint,
+html body.mz-title-flow:not(.mz-inplay) #mz-phone-hud,
+html body.mz-title-flow:not(.mz-inplay) #mz-dex-hud,
+html body.mz-title-flow:not(.mz-inplay) #mz-lend-hud,
+html body.mz-title-flow:not(.mz-inplay) #mz45-hud2,
+html body.mz-title-flow:not(.mz-inplay) #vit-p2,
+html body.mz-title-flow:not(.mz-inplay) #minimap-p2,
+html body.mz-title-flow:not(.mz-inplay) #mz-ss-menu-p2,
+html body.mz-title-flow .mz-ss-hud,
+html body.mz-pregame:not(.mz-inplay) #hud,
+html body.mz-pregame:not(.mz-inplay) #minimap,
+html body.mz-pregame:not(.mz-inplay) #mz-phone-hint,
+html body.mz-pregame:not(.mz-inplay) #mz-phone-hud,
+html body.mz-pregame:not(.mz-inplay) #mz-dex-hud,
+html body.mz-pregame:not(.mz-inplay) #mz-lend-hud,
+html body.mz-pregame:not(.mz-inplay) #mz45-hud2,
+html body.mz-pregame:not(.mz-inplay) #vit-p2,
+html body.mz-pregame:not(.mz-inplay) #minimap-p2,
+html body.mz-pregame:not(.mz-inplay) #mz-ss-menu-p2,
+html body.mz-pregame .mz-ss-hud,
+html body.mz-onb:not(.mz-inplay) #hud,
+html body.mz-onb:not(.mz-inplay) #minimap,
+html body.mz-onb:not(.mz-inplay) #mz-phone-hint,
+html body.mz-onb:not(.mz-inplay) #mz-phone-hud,
+html body.mz-onb:not(.mz-inplay) #mz-dex-hud,
+html body.mz-onb:not(.mz-inplay) #mz-lend-hud,
+html body.mz-onb:not(.mz-inplay) #mz45-hud2,
+html body.mz-onb:not(.mz-inplay) #vit-p2,
+html body.mz-onb:not(.mz-inplay) #minimap-p2,
+html body.mz-onb:not(.mz-inplay) #mz-ss-menu-p2,
+html body.mz-onb .mz-ss-hud,
+html body.mz-loading #hud,
+html body.mz-loading #minimap,
+html body.mz-loading #mz-phone-hint,
+html body.mz-loading #mz-phone-hud,
+html body.mz-loading #mz-dex-hud,
+html body.mz-loading #mz-lend-hud,
+html body.mz-loading #mz45-hud2,
+html body.mz-loading #vit-p2,
+html body.mz-loading #minimap-p2,
+html body.mz-loading #mz-ss-menu-p2,
+html body.mz-loading .mz-ss-hud,
+html body.mz45-loading #hud,
+html body.mz45-loading #minimap,
+html body.mz45-loading #mz-phone-hint,
+html body.mz45-loading #mz-phone-hud,
+html body.mz45-loading #mz-dex-hud,
+html body.mz45-loading #mz-lend-hud,
+html body.mz45-loading #mz45-hud2,
+html body.mz45-loading #vit-p2,
+html body.mz45-loading #minimap-p2,
+html body.mz45-loading #mz-ss-menu-p2,
+html body.mz45-loading .mz-ss-hud,
+html body.mz-phonemenu-on #hud,
+html body.mz-phonemenu-on #minimap,
+html body.mz-phonemenu-on #mz-phone-hint,
+html body.mz-phonemenu-on #mz-phone-hud,
+html body.mz-phonemenu-on #mz-dex-hud,
+html body.mz-phonemenu-on #mz-lend-hud,
+html body.mz-phonemenu-on #mz45-hud2,
+html body.mz-phonemenu-on #vit-p2,
+html body.mz-phonemenu-on #minimap-p2,
+html body.mz-phonemenu-on #mz-ss-menu-p2,
+html body.mz-phonemenu-on .mz-ss-hud,
+html body.pause-on #hud,
+html body.pause-on #minimap,
+html body.pause-on #mz-phone-hint,
+html body.pause-on #mz-phone-hud,
+html body.pause-on #mz-dex-hud,
+html body.pause-on #mz-lend-hud,
+html body.pause-on #mz45-hud2,
+html body.pause-on #vit-p2,
+html body.pause-on #minimap-p2,
+html body.pause-on #mz-ss-menu-p2,
+html body.pause-on .mz-ss-hud,
+html body:has(#mz44-load.on) #hud,
+html body:has(#mz44-load.on) #minimap,
+html body:has(#mz44-load.on) #mz-phone-hint,
+html body:has(#mz44-load.on) #mz-phone-hud,
+html body:has(#mz44-load.on) #mz-dex-hud,
+html body:has(#mz44-load.on) #mz-lend-hud,
+html body:has(#mz44-load.on) #mz45-hud2,
+html body:has(#mz44-load.on) #vit-p2,
+html body:has(#mz44-load.on) #minimap-p2,
+html body:has(#mz44-load.on) #mz-ss-menu-p2,
+html body:has(#mz44-load.on) .mz-ss-hud{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+
+/* ---- Phone HUD button: hide on title, intro, and loading ---- */
+html body.mz-title-on #b-h29menu,
+html body.mz-title-flow:not(.mz-inplay) #b-h29menu,
+html body.mz-pregame:not(.mz-inplay) #b-h29menu,
+html body.mz-onb:not(.mz-inplay) #b-h29menu,
+html body.tt-settings #b-h29menu,
+html body.mz-loading #b-h29menu,
+html body:not(.mz-inplay) #b-h29menu,
+html body.mz-title-on #hud,
+html body.mz-title-flow:not(.mz-inplay) #hud,
+html body.mz-pregame:not(.mz-inplay) #hud,
+html body.mz-onb:not(.mz-inplay) #hud,
+html body.mz-loading #hud,
+html body.mz-title-on #minimap,
+html body.mz-title-flow:not(.mz-inplay) #minimap,
+html body.mz-pregame:not(.mz-inplay) #minimap,
+html body.mz-onb:not(.mz-inplay) #minimap,
+html body.mz-loading #minimap,
+html body.mz-title-on #mz-phone-hint,
+html body.mz-title-flow:not(.mz-inplay) #mz-phone-hint,
+html body.mz-pregame:not(.mz-inplay) #mz-phone-hint,
+html body.mz-onb:not(.mz-inplay) #mz-phone-hint,
+html body.mz-loading #mz-phone-hint,
+html body.mz-title-on #mz-phone-hud,
+html body.mz-title-flow:not(.mz-inplay) #mz-phone-hud,
+html body.mz-pregame:not(.mz-inplay) #mz-phone-hud,
+html body.mz-onb:not(.mz-inplay) #mz-phone-hud,
+html body.mz-loading #mz-phone-hud,
+html body.mz-title-on #mz-dex-hud,
+html body.mz-loading #mz-dex-hud,
+html body.mz-title-on #mz-lend-hud,
+html body.mz-loading #mz-lend-hud,
+html body:has(#mz44-load.on) #b-h29menu,
+html body:has(#mz44-load.on) #hud,
+html body:has(#mz44-load.on) #minimap,
+html body:has(#mz44-load.on) #mz-phone-hint,
+html body:has(#mz44-load.on) #mz-phone-hud,
+html body:has(#mz44-load.on) #mz-dex-hud,
+html body:has(#mz44-load.on) #mz-lend-hud,
+html body.mz-title-on #navhud,
+html body.mz-title-flow:not(.mz-inplay) #navhud,
+html body.mz-pregame:not(.mz-inplay) #navhud,
+html body.mz-onb:not(.mz-inplay) #navhud,
+html body.mz-loading #navhud,
+html body:not(.mz-inplay) #navhud,
+html body:has(#mz44-load.on) #navhud,
+html body.mz-title-on #mz45-hud2,
+html body.mz-title-flow:not(.mz-inplay) #mz45-hud2,
+html body.mz-pregame:not(.mz-inplay) #mz45-hud2,
+html body.mz-onb:not(.mz-inplay) #mz45-hud2,
+html body.mz-loading #mz45-hud2,
+html body:not(.mz-inplay) #mz45-hud2,
+html body:has(#mz44-load.on) #mz45-hud2{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+
+/* Hide gameplay HUDs while the phone, pause, or full-screen menu is open.
+   The phone button stays up so the player can close the menu. body.mz-inplay
+   stays on, so the bars return as soon as the menu closes. */
+html body.mz-inplay.mz-phonemenu-on #hud,
+html body.mz-inplay.pause-on #hud,
+html body.mz-inplay.mz-fullmenu-on #hud,
+html body.mz-inplay.mz-phonemenu-on #minimap,
+html body.mz-inplay.pause-on #minimap,
+html body.mz-inplay.mz-fullmenu-on #minimap,
+html body.mz-inplay.mz-phonemenu-on #mz-phone-hint,
+html body.mz-inplay.pause-on #mz-phone-hint,
+html body.mz-inplay.mz-fullmenu-on #mz-phone-hint,
+html body.mz-inplay.mz-phonemenu-on #mz-phone-hud,
+html body.mz-inplay.pause-on #mz-phone-hud,
+html body.mz-inplay.mz-fullmenu-on #mz-phone-hud,
+html body.mz-inplay.mz-phonemenu-on #mz-dex-hud,
+html body.mz-inplay.pause-on #mz-dex-hud,
+html body.mz-inplay.mz-fullmenu-on #mz-dex-hud,
+html body.mz-inplay.mz-phonemenu-on #mz-lend-hud,
+html body.mz-inplay.pause-on #mz-lend-hud,
+html body.mz-inplay.mz-fullmenu-on #mz-lend-hud,
+html body.mz-inplay.mz-phonemenu-on #navhud,
+html body.mz-inplay.pause-on #navhud,
+html body.mz-inplay.mz-fullmenu-on #navhud,
+html body.mz-inplay.mz-phonemenu-on #mz45-hud2,
+html body.mz-inplay.pause-on #mz45-hud2,
+html body.mz-inplay.mz-fullmenu-on #mz45-hud2{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+
+/* Show gameplay HUDs in play, even if a leftover mz-title-flow / mz-onb / mz-pregame
+   class is still on body, and even if #hud still has .hidden. Hide rules above
+   still win on the real title, loading, and open menus because those selectors
+   do not match this block. */
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #hud,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #hud.hidden,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #minimap,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #navhud,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #mz-phone-hint,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #mz-phone-hud,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #mz-dex-hud,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #mz-lend-hud,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #mz45-hud2,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #vit-p2,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #minimap-p2,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #prompt:not(.hidden),
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #hud-tl,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #vit,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #hp-bar,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #pw-bar{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #hud{
+  pointer-events:none!important;
+}
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #hud button,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #hud input,
+html body.mz-inplay:not(.mz-title-on):not(.mz-loading):not(.mz45-loading):not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #hud canvas{
+  pointer-events:auto!important;
+}
+
+
+/* mz-hud-restore-2: leftover title-flow after Continue is cleared in JS.
+   mz-hud-block is set only when a title, loading, or pregame overlay is actually showing. */
+html body.mz-hud-block #hud,
+html body.mz-hud-block #minimap,
+html body.mz-hud-block #mz-phone-hint,
+html body.mz-hud-block #mz-phone-hud,
+html body.mz-hud-block #mz-dex-hud,
+html body.mz-hud-block #mz-lend-hud,
+html body.mz-hud-block #navhud,
+html body.mz-hud-block #mz45-hud2,
+html body.mz-hud-block #vit-p2,
+html body.mz-hud-block #minimap-p2,
+html body.mz-hud-block #mz-ss-menu-p2,
+html body.mz-hud-block .mz-ss-hud,
+html body.mz-hud-block #b-h29menu{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+
+/* No leftover menu back buttons over the gameplay HUDs. The in-phone Back
+   button lives inside #mz-pm and only shows when an app is open. The gamepad
+   B BACK prompt (#b-back) stays visible during play. */
+html body.mz-inplay:not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on):not(.tt-settings) .tt-set-back,
+html body.mz-inplay:not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) #mz44-back-float,
+html body.mz-inplay:not(.mz-phonemenu-on):not(.pause-on):not(.mz-fullmenu-on) .mz44-back,
+html body.mz-inplay:not(.mz-phonemenu-on) .pm-back{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+
+/* mz-hud-lock: keep the original menu button look (hamburger glyph, original colors and size).
+   game.js already shrinks it under body.mz-menuin. Do not hide the glyph or swap in a phone icon. */
+html body.mz-inplay #b-h29menu{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  align-items:center;
+  justify-content:center;
+  position:fixed;
+  left:calc(8px + env(safe-area-inset-left,0px));
+  top:calc(8px + env(safe-area-inset-top,0px));
+  width:40px;
+  height:40px;
+  padding:0;
+  border-radius:12px;
+  background:rgba(12,10,30,.72);
+  border:1px solid rgba(191,233,255,.45);
+  color:#e8f6ff;
+  font-size:20px;
+  z-index:41;
+  cursor:pointer;
+}
+html body.mz-inplay #b-h29menu.on,
+html body.mz-inplay.mz-phonemenu-on #b-h29menu{
+  background:#d7b24a;
+  color:#1a1030;
+  border-color:#ffd36b;
+}
+
+/* ---- Phone shell ---- */
+#mz-pm{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:140;
+  align-items:center;
+  justify-content:center;
+  padding:calc(8px + var(--pm-safe-t)) calc(8px + var(--pm-safe-r)) calc(8px + var(--pm-safe-b)) calc(8px + var(--pm-safe-l));
+  background:rgba(4,6,16,.72);
+  color:#eef4ff;
+  pointer-events:auto;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+#mz-pm.on{display:flex}
+#mz-pm .pm-stage{
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* Desktop / landscape: a large standing device. Phone / 360px: full-height compact panel. */
+#mz-pm .pm-device{
+  width:min(420px,100%);
+  height:min(860px,100%);
+  max-height:100%;
+  display:flex;
+  flex-direction:column;
+}
+@media (max-width:420px){
+  #mz-pm{
+    padding:0;
+    background:#05040c;
+  }
+  #mz-pm .pm-device{
+    width:100%;
+    height:100%;
+    max-height:none;
+  }
+  #mz-pm .pm-bezel{
+    border-radius:0;
+    border-width:0;
+    box-shadow:none;
+  }
+}
+@media (max-height:420px) and (min-width:500px){
+  #mz-pm .pm-device{
+    width:min(390px,46vw);
+    height:100%;
+  }
+}
+@media (max-width:360px){
+  #mz-pm .pm-status{font-size:10px;padding:0 10px}
+  #mz-pm .pm-legal{font-size:10px;padding:2px 8px 0}
+  #mz-pm .pm-ico{width:52px;height:52px}
+  #mz-pm .pm-label{font-size:9px}
+}
+
+#mz-pm .pm-bezel{
+  position:relative;
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  background:
+    radial-gradient(120% 80% at 50% -10%,rgba(122,208,255,.18),transparent 50%),
+    radial-gradient(80% 50% at 100% 100%,rgba(180,140,255,.12),transparent 46%),
+    linear-gradient(180deg,#14122a 0%,#0a0b18 100%);
+  border:2px solid rgba(191,233,255,.4);
+  border-radius:36px;
+  box-shadow:0 0 0 1px rgba(245,184,0,.2),0 18px 50px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06);
+  overflow:hidden;
+}
+#mz-pm .pm-notch{
+  position:absolute;
+  top:8px;
+  left:50%;
+  width:86px;
+  height:10px;
+  transform:translateX(-50%);
+  background:#05040c;
+  border-radius:8px;
+  z-index:3;
+  pointer-events:none;
+}
+#mz-pm .pm-status{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:16px 16px 4px;
+  font:700 11px/1 system-ui;
+  letter-spacing:.06em;
+  color:#cfe8ff;
+  flex:0 0 auto;
+}
+#mz-pm .pm-pill{
+  font:800 9px/1 system-ui;
+  letter-spacing:.08em;
+  color:#1a1030;
+  background:var(--pm-gold);
+  border-radius:999px;
+  padding:3px 7px;
+}
+#mz-pm .pm-sig{color:var(--pm-green)}
+#mz-pm .pm-appbar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:4px 10px 6px;
+  flex:0 0 auto;
+}
+#mz-pm .pm-appbar[hidden]{display:none!important}
+#mz-pm .pm-appbar h2{
+  flex:1;
+  margin:0;
+  font:800 14px/1.2 system-ui;
+  color:var(--pm-gold2);
+  text-align:center;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#mz-pm .pm-appbar button{
+  flex:0 0 auto;
+  min-height:36px;
+  min-width:52px;
+  padding:6px 10px;
+  border:1px solid rgba(122,208,255,.5);
+  background:rgba(80,160,255,.12);
+  color:#eef4ff;
+  border-radius:10px;
+  font:800 12px system-ui;
+  cursor:pointer;
+}
+#mz-pm .pm-appbar button.foc,
+#mz-pm .pm-appbar button:focus-visible{
+  outline:2px solid var(--pm-gold);
+  outline-offset:1px;
+}
+
+#mz-pm .pm-screen{
+  position:relative;
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  margin:0 8px;
+  background:
+    radial-gradient(circle at 20% 10%,rgba(122,208,255,.08),transparent 40%),
+    #070816;
+  border:1px solid rgba(122,208,255,.2);
+  border-radius:18px;
+  overflow:hidden;
+}
+#mz-pm .pm-home,
+#mz-pm .pm-body{
+  position:absolute;
+  inset:0;
+  overflow:auto;
+  -webkit-overflow-scrolling:touch;
+}
+#mz-pm .pm-home{z-index:1;padding:8px 10px 6px}
+#mz-pm .pm-body{z-index:2;background:#070816}
+#mz-pm .pm-body[hidden],
+#mz-pm .pm-home[hidden]{display:none!important}
+
+#mz-pm .pm-search{
+  width:100%;
+  box-sizing:border-box;
+  margin:0 0 8px;
+  padding:8px 12px;
+  border-radius:12px;
+  border:1px solid rgba(122,208,255,.4);
+  background:rgba(16,20,40,.9);
+  color:#fff;
+  font:16px system-ui;
+}
+#mz-pm .pm-search:focus{outline:2px solid var(--pm-gold);border-color:var(--pm-gold)}
+
+#mz-pm .pm-pages{
+  display:flex;
+  width:100%;
+  overflow:hidden;
+  touch-action:pan-y;
+}
+#mz-pm .pm-page{
+  min-width:100%;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px 6px;
+  align-content:start;
+}
+#mz-pm .pm-icon{
+  appearance:none;
+  border:0;
+  background:transparent;
+  color:#eef4ff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  padding:2px 0 0;
+  cursor:pointer;
+  min-height:44px;
+  font:inherit;
+}
+#mz-pm .pm-ico{
+  width:58px;
+  height:58px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.08) inset;
+}
+#mz-pm .pm-ico svg{width:44px;height:44px;display:block}
+#mz-pm .pm-label{
+  font:700 10px/1.15 system-ui;
+  text-align:center;
+  max-width:72px;
+  color:#e8f0ff;
+}
+#mz-pm .pm-icon.foc .pm-ico,
+#mz-pm .pm-icon:focus-visible .pm-ico{
+  outline:2px solid var(--pm-gold);
+  outline-offset:2px;
+}
+#mz-pm .pm-dots{
+  display:flex;
+  justify-content:center;
+  gap:6px;
+  min-height:14px;
+  margin:6px 0 4px;
+}
+#mz-pm .pm-dots i{
+  width:6px;height:6px;border-radius:50%;
+  background:rgba(191,233,255,.3);
+  display:block;
+}
+#mz-pm .pm-dots i.on{background:var(--pm-gold)}
+
+#mz-pm .pm-dock{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+  padding:8px 6px 4px;
+  margin:4px 0 0;
+  border-radius:18px;
+  background:rgba(12,16,36,.78);
+  border:1px solid rgba(122,208,255,.28);
+}
+#mz-pm .pm-legal{
+  flex:0 0 auto;
+  display:flex;
+  align-items:flex-start;
+  gap:6px;
+  padding:6px 14px 0;
+  font:600 11px/1.35 system-ui;
+  color:#c9d4ea;
+}
+#mz-pm .pm-legal span{flex:1}
+#mz-pm .pm-i{
+  flex:0 0 auto;
+  width:22px;height:22px;
+  border-radius:50%;
+  border:1px solid var(--pm-cyan);
+  background:rgba(80,160,255,.15);
+  color:var(--pm-ice);
+  font:800 12px/1 system-ui;
+  cursor:pointer;
+  padding:0;
+}
+#mz-pm .pm-homebar{
+  appearance:none;
+  border:0;
+  display:block;
+  width:118px;
+  height:5px;
+  margin:10px auto calc(8px + var(--pm-safe-b));
+  border-radius:4px;
+  background:rgba(232,246,255,.7);
+  cursor:pointer;
+  padding:0;
+}
+#mz-pm .pm-homebar.foc,
+#mz-pm .pm-homebar:focus-visible{
+  outline:2px solid var(--pm-gold);
+  outline-offset:3px;
+}
+
+/* Info popover */
+#mz-pm .pm-pop{
+  position:absolute;
+  left:10px;right:10px;bottom:46px;
+  z-index:8;
+  background:#121428;
+  border:1px solid var(--pm-gold);
+  border-radius:14px;
+  padding:12px 14px;
+  color:#eef4ff;
+  font:600 13px/1.45 system-ui;
+  box-shadow:0 12px 32px rgba(0,0,0,.5);
+}
+#mz-pm .pm-pop[hidden]{display:none!important}
+#mz-pm .pm-pop h3{margin:0 0 6px;font:800 14px system-ui;color:var(--pm-gold2)}
+#mz-pm .pm-pop p{margin:0 0 8px}
+#mz-pm .pm-pop button{
+  min-height:36px;
+  border-radius:10px;
+  border:1px solid rgba(122,208,255,.5);
+  background:rgba(80,160,255,.15);
+  color:#fff;
+  font:800 13px system-ui;
+  padding:6px 12px;
+  cursor:pointer;
+}
+
+/* Hosted overlays fill the phone screen only */
+#mz-pm .pm-body > *{
+  position:absolute!important;
+  inset:0!important;
+  left:0!important;right:0!important;top:0!important;bottom:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  transform:none!important;
+  margin:0!important;
+  background:#070816!important;
+  z-index:2!important;
+  overflow:auto!important;
+  pointer-events:auto!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+#mz-pm .pm-body > *.hidden,
+#mz-pm .pm-body > *[hidden]{display:none!important}
+#mz-pm .pm-body .card,
+#mz-pm .pm-body .pause-card,
+#mz-pm .pm-body .credits-card,
+#mz-pm .pm-body .box,
+#mz-pm .pm-body .lk,
+#mz-pm .pm-body .sp-wrap,
+#mz-pm .pm-body .fm-shell,
+#mz-pm .pm-body #mz-full,
+#mz-pm .pm-body .mz44-mode-box{
+  width:100%!important;
+  max-width:none!important;
+  min-height:100%!important;
+  height:auto!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  margin:0!important;
+  position:relative!important;
+  inset:auto!important;
+  left:auto!important;top:auto!important;
+  transform:none!important;
+}
+/* Hide title-only back and full-screen close chrome that would leave the phone */
+#mz-pm .pm-body .tt-set-back{display:none!important}
+
+/* When the phone is open, do not let leftover menus paint as a second full-screen overlay. */
+body.mz-phonemenu-on #pause{
+  visibility:hidden!important;
+  pointer-events:none!important;
+  opacity:0!important;
+}
+body.mz-phonemenu-on #credits:not(.mz-ph-hosted),
+body.mz-phonemenu-on #quests:not(.mz-ph-hosted),
+body.mz-phonemenu-on #quest:not(.mz-ph-hosted),
+body.mz-phonemenu-on #wallet:not(.mz-ph-hosted),
+body.mz-phonemenu-on #radio:not(.mz-ph-hosted),
+body.mz-phonemenu-on #smap:not(.mz-ph-hosted),
+body.mz-phonemenu-on #arcade:not(.mz-ph-hosted),
+body.mz-phonemenu-on #story:not(.mz-ph-hosted),
+body.mz-phonemenu-on #look:not(.mz-ph-hosted),
+body.mz-phonemenu-on #ledger:not(.mz-ph-hosted),
+body.mz-phonemenu-on #lore:not(.mz-ph-hosted),
+body.mz-phonemenu-on #mzp:not(.mz-ph-hosted),
+body.mz-phonemenu-on #mz-full:not(.mz-ph-hosted),
+body.mz-phonemenu-on #mz-org:not(.mz-ph-hosted),
+body.mz-phonemenu-on #mz-dex:not(.mz-ph-hosted),
+body.mz-phonemenu-on #mz-lend:not(.mz-ph-hosted),
+body.mz-phonemenu-on #mz-d4-panel:not(.mz-ph-hosted),
+body.mz-phonemenu-on #lw-panel:not(.mz-ph-hosted),
+body.mz-phonemenu-on #lw-sky:not(.mz-ph-hosted),
+body.mz-phonemenu-on #xb29:not(.mz-ph-hosted),
+body.mz-phonemenu-on #mz44-modepick:not(.mz-ph-hosted),
+body.mz-phonemenu-on #mz-phone:not(.mz-ph-hosted){
+  /* JS will move visible ones in. Until then, keep them off the page frame. */
+  position:fixed!important;
+  left:-10000px!important;
+  top:0!important;
+  width:360px!important;
+  height:640px!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+
+/* Flatten a nested in-game phone so we do not show two bezels. */
+#mz-pm .pm-body #mz-phone,
+#mz-pm .pm-body #mz-phone .stage,
+#mz-pm .pm-body #mz-phone .device,
+#mz-pm .pm-body #mz-phone .bezel,
+#mz-pm .pm-body #mz-phone .glass{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  padding:0!important;
+  margin:0!important;
+  transform:none!important;
+}
+#mz-pm .pm-body #mz-phone .putaway,
+#mz-pm .pm-body #mz-phone .turn,
+#mz-pm .pm-body #mz-phone .side-btn,
+#mz-pm .pm-body #mz-phone .punch,
+#mz-pm .pm-body #mz-phone .homebar,
+#mz-pm .pm-body #mz-phone .lock{display:none!important}
+
+/* mz-hud-lock extra chips: hide with the same screen states as #hud. Visible again in play. */
+html body.mz-title-on #lclock-chip,
+html body.mz-title-on #mz45-petbtn,
+html body.mz-title-on #life-cap,
+html body.mz-title-on #mz-viewbtn,
+html body.mz-title-on #dn-hud,
+html body.mz-title-on #gp-obj,
+html body.mz-title-on #gp-way,
+html body.mz-title-on #mz-mission,
+html body.mz-title-flow:not(.mz-inplay) #lclock-chip,
+html body.mz-title-flow:not(.mz-inplay) #mz45-petbtn,
+html body.mz-title-flow:not(.mz-inplay) #life-cap,
+html body.mz-title-flow:not(.mz-inplay) #mz-viewbtn,
+html body.mz-title-flow:not(.mz-inplay) #dn-hud,
+html body.mz-title-flow:not(.mz-inplay) #gp-obj,
+html body.mz-title-flow:not(.mz-inplay) #gp-way,
+html body.mz-title-flow:not(.mz-inplay) #mz-mission,
+html body.mz-pregame:not(.mz-inplay) #lclock-chip,
+html body.mz-pregame:not(.mz-inplay) #mz45-petbtn,
+html body.mz-pregame:not(.mz-inplay) #life-cap,
+html body.mz-pregame:not(.mz-inplay) #mz-viewbtn,
+html body.mz-pregame:not(.mz-inplay) #dn-hud,
+html body.mz-pregame:not(.mz-inplay) #gp-obj,
+html body.mz-pregame:not(.mz-inplay) #gp-way,
+html body.mz-pregame:not(.mz-inplay) #mz-mission,
+html body.mz-onb:not(.mz-inplay) #lclock-chip,
+html body.mz-onb:not(.mz-inplay) #mz45-petbtn,
+html body.mz-onb:not(.mz-inplay) #life-cap,
+html body.mz-onb:not(.mz-inplay) #mz-viewbtn,
+html body.mz-onb:not(.mz-inplay) #dn-hud,
+html body.mz-onb:not(.mz-inplay) #gp-obj,
+html body.mz-onb:not(.mz-inplay) #gp-way,
+html body.mz-onb:not(.mz-inplay) #mz-mission,
+html body.mz-loading #lclock-chip,
+html body.mz-loading #mz45-petbtn,
+html body.mz-loading #life-cap,
+html body.mz-loading #mz-viewbtn,
+html body.mz-loading #dn-hud,
+html body.mz-loading #gp-obj,
+html body.mz-loading #gp-way,
+html body.mz-loading #mz-mission,
+html body.mz45-loading #lclock-chip,
+html body.mz45-loading #mz45-petbtn,
+html body.mz45-loading #life-cap,
+html body.mz45-loading #mz-viewbtn,
+html body.mz45-loading #dn-hud,
+html body.mz45-loading #gp-obj,
+html body.mz45-loading #gp-way,
+html body.mz45-loading #mz-mission,
+html body.mz-phonemenu-on #lclock-chip,
+html body.mz-phonemenu-on #mz45-petbtn,
+html body.mz-phonemenu-on #life-cap,
+html body.mz-phonemenu-on #mz-viewbtn,
+html body.mz-phonemenu-on #dn-hud,
+html body.mz-phonemenu-on #gp-obj,
+html body.mz-phonemenu-on #gp-way,
+html body.mz-phonemenu-on #mz-mission,
+html body.pause-on #lclock-chip,
+html body.pause-on #mz45-petbtn,
+html body.pause-on #life-cap,
+html body.pause-on #mz-viewbtn,
+html body.pause-on #dn-hud,
+html body.pause-on #gp-obj,
+html body.pause-on #gp-way,
+html body.pause-on #mz-mission,
+html body.mz-hud-block #lclock-chip,
+html body.mz-hud-block #mz45-petbtn,
+html body.mz-hud-block #life-cap,
+html body.mz-hud-block #mz-viewbtn,
+html body.mz-hud-block #dn-hud,
+html body.mz-hud-block #gp-obj,
+html body.mz-hud-block #gp-way,
+html body.mz-hud-block #mz-mission,
+html body.mz-fullmenu-on #lclock-chip,
+html body.mz-fullmenu-on #mz45-petbtn,
+html body.mz-fullmenu-on #life-cap,
+html body.mz-fullmenu-on #mz-viewbtn,
+html body.mz-fullmenu-on #dn-hud,
+html body.mz-fullmenu-on #gp-obj,
+html body.mz-fullmenu-on #gp-way,
+html body.mz-fullmenu-on #mz-mission{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
