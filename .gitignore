@@ -6,6 +6,8 @@ qa/multi-reports/
 qa/load-reports/
 qa/feel-reports/
 playwright-report/
+.ai-e2e-port
+
 test-results/
 blob-report/
 .env

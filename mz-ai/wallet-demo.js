@@ -1,8 +1,9 @@
 /* Bot-to-bot TestXRP payment and one issued-currency transfer.
    runDemo() is the in-memory guard proof: a refused mainnet call moves nothing.
    runLive() funds two wallets from the official Testnet faucet and broadcasts.
-   Seeds stay on the wallet object until the call finishes, then they are wiped.
-   They are not written to the report, the journal, or the repo.
+   In a browser it runs only after arm() and a confirmed button press.
+   A live seed is kept as a session byte buffer. wipe() fills that buffer with zeros.
+   Seeds are not written to the report, the journal, or the repo.
 */
 (function (root) {
   "use strict";
@@ -185,8 +186,58 @@
     return out;
   }
 
+  var armed = false;
+
+  function arm() { armed = true; }
+
+  function browserPage() { return typeof document !== "undefined"; }
+
+  function requireConfirm(opts) {
+    if (!browserPage()) return;
+    if (armed && opts && opts.confirmed === true) { armed = false; return; }
+    armed = false;
+    var err = new Error("live wallet requires the confirm dialog");
+    err.code = "MZ_AI_WALLET_UNCONFIRMED";
+    throw err;
+  }
+
+  function blankSecret(obj, key) {
+    if (!obj || typeof obj[key] !== "string" || !obj[key]) return;
+    obj[key] = "";
+  }
+
+  function ingestFaucetResponse(body) {
+    var account = body && body.account;
+    var address = account && (account.classicAddress || account.address);
+    var seed = body && (body.seed || (account && account.secret));
+    if (typeof address !== "string" || typeof seed !== "string" || !seed) throw new Error("faucet response had no account");
+    var handle = Guard.registerFaucetSeed(address, seed);
+    seed = "";
+    blankSecret(body, "seed");
+    blankSecret(account, "secret");
+    if (!handle) throw new Error("faucet seed was not registered for this session");
+    return {
+      role: "ai",
+      network: "testnet",
+      mainnetSigning: false,
+      faucet: true,
+      fundedBy: Guard.FAUCET_ORIGIN,
+      address: address,
+      seedHandle: handle,
+      fundingHash: body && body.transactionHash
+    };
+  }
+
   function wipe(wallet) {
-    if (wallet) wallet.seed = "";
+    if (!wallet) return;
+    if (wallet.seedHandle) Guard.wipeSessionSeed(wallet.seedHandle);
+    if (typeof wallet.seed === "string" && wallet.seed.length) {
+      var blank = "";
+      for (var i = 0; i < wallet.seed.length; i++) blank += "0";
+      wallet.seed = blank;
+    }
+    wallet.seed = "";
+    wallet.seedHandle = "";
   }
 
   function xrplLib(opts) {
@@ -195,26 +246,6 @@
       try { return require("xrpl"); } catch (e) {}
     }
     return root.xrpl || null;
-  }
-
-  function adoptFaucet(body) {
-    var account = body && body.account;
-    var address = account && (account.classicAddress || account.address);
-    var seed = body && (body.seed || (account && account.secret));
-    if (typeof address !== "string" || typeof seed !== "string" || !seed) throw new Error("faucet response had no account");
-    var wallet = {
-      role: "ai",
-      network: "testnet",
-      mainnetSigning: false,
-      faucet: true,
-      fundedBy: Guard.FAUCET_ORIGIN,
-      address: address,
-      seed: seed,
-      fundingHash: body && body.transactionHash
-    };
-    if (body) body.seed = "";
-    if (account) account.secret = "";
-    return wallet;
   }
 
   function receipt(kind, hash, extra) {
@@ -233,6 +264,7 @@
 
   async function runLive(opts) {
     opts = opts || {};
+    requireConfirm(opts);
     var endpoint = opts.endpoint || Guard.CANONICAL;
     var networkId = opts.networkId == null ? Guard.TESTNET_ID : opts.networkId;
     var doFetch = opts.fetch || (typeof fetch === "function" ? fetch : null);
@@ -242,12 +274,13 @@
     var lib = xrplLib(opts);
     if (!lib || typeof lib.Client !== "function" || !lib.Wallet) throw new Error("xrpl library is not loaded");
     var factory = Guard.guardedClientFactory(lib);
-    var client = factory(endpoint);
+    var client = null;
     var a = null;
     var b = null;
     try {
       a = await fundAccount(doFetch);
       b = await fundAccount(doFetch);
+      client = factory(endpoint);
       await client.connect();
       var funding = [];
       if (a.fundingHash) funding.push(receipt("faucet", a.fundingHash, { to: a.address, amount: "1000 TestXRP" }));
@@ -292,7 +325,7 @@
     } finally {
       wipe(a);
       wipe(b);
-      try { await client.disconnect(); } catch (e) {}
+      if (client) { try { await client.disconnect(); } catch (e) {} }
     }
   }
 
@@ -304,9 +337,7 @@
     });
     if (!res || !res.ok) throw new Error("faucet " + (res && res.status));
     var body = await res.json();
-    var wallet = adoptFaucet(body);
-    if (body && body.account) body.account.secret = "";
-    return wallet;
+    return ingestFaucetResponse(body);
   }
 
   async function sendTx(client, lib, wallet, tx) {
@@ -317,7 +348,14 @@
     var ledger = await client.request({ command: "server_info" });
     var seq = ledger && ledger.result && ledger.result.info && ledger.result.info.validated_ledger && ledger.result.info.validated_ledger.seq;
     if (seq) filled.LastLedgerSequence = seq + 120;
-    var signer = lib.Wallet.fromSeed(wallet.seed);
+    var seed = wallet.seedHandle ? Guard.readSessionSeed(wallet.seedHandle) : "";
+    if (!seed) throw new Error("faucet seed is not in this session");
+    var signer;
+    try {
+      signer = lib.Wallet.fromSeed(seed);
+    } finally {
+      seed = "";
+    }
     if (signer.classicAddress !== wallet.address) throw new Error("faucet seed does not match the address");
     var signed = signer.sign(filled);
     var submitted = await client.submitAndWait(signed.tx_blob);
@@ -341,8 +379,12 @@
       ctx.fillText(String(err.message || err).slice(0, 80), w / 2, 90);
       return;
     }
-    if (!report) {
+    if (report && report.phase === "funding") {
       ctx.fillText("Funding AI wallets from the Testnet faucet", w / 2, 90);
+      return;
+    }
+    if (!report) {
+      ctx.fillText("Idle. Confirm the wallet button before any Testnet funding.", w / 2, 90);
       return;
     }
     var lines = ["Broadcast on XRPL Testnet"];
@@ -355,7 +397,17 @@
     });
   }
 
-  var api = { createDemo: createDemo, runDemo: runDemo, runLive: runLive, mint: mint, explorerTx: explorerTx, draw: draw };
+  var api = {
+    createDemo: createDemo,
+    runDemo: runDemo,
+    runLive: runLive,
+    arm: arm,
+    ingestFaucetResponse: ingestFaucetResponse,
+    wipe: wipe,
+    mint: mint,
+    explorerTx: explorerTx,
+    draw: draw
+  };
   root.MzAi = root.MzAi || {};
   root.MzAi.wallet = api;
   if (typeof module === "object" && module.exports) module.exports = api;

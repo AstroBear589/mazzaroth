@@ -161,11 +161,11 @@
     MzAi.wallet.draw(canvas.getContext("2d"), canvas.width, canvas.height, report, err);
   }
 
-  function runWallet() {
-    paintWallet(null, null);
+  function runWallet(opts) {
+    paintWallet({ phase: "funding" }, null);
     var canvas = document.getElementById("mz-ai-canvas");
     var recP = MzAi.record.start(canvas, { fps: 15 }).catch(function () { return null; });
-    return MzAi.wallet.runLive().then(function (report) {
+    return MzAi.wallet.runLive({ confirmed: !!(opts && opts.confirmed) }).then(function (report) {
       paintWallet(report, null);
       showWallet(report, null);
       window.__mzAiWallet = report;
@@ -214,7 +214,10 @@
       });
     };
     if (wal) wal.onclick = function () {
-      runWallet().catch(function () {});
+      if (typeof window.confirm !== "function") return;
+      if (!window.confirm("Fund two AI wallets from the XRPL Testnet faucet and broadcast a payment and an issued-currency transfer? Testnet only. Nothing is sent until you confirm.")) return;
+      MzAi.wallet.arm();
+      runWallet({ confirmed: true }).catch(function () {});
     };
   }
 
@@ -452,7 +455,8 @@
       window.__mzAiSoakResult = { ok: false, matches: 0, clip: "", clipBytes: 0, pageErrors: pageErrors.slice(), summary: { incidents: [{ kind: "soak-crashed", severity: "fail", message: String(e && e.stack || e) }] } };
     });
   } else if (mzai === "wallet") {
-    runWallet().catch(function () {});
+    paintWallet(null, null);
+    log("Idle. Press Wallet demo and confirm before any Testnet faucet, signing, or submit.");
   } else if (mzai === "story") {
     runStory();
   } else if (mzai === "tournament") {

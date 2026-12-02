@@ -2,8 +2,10 @@
    An action is allowed only when ALL of these are true:
    - The endpoint normalizes onto the XRPL Testnet allowlist (no mainnet, no devnet, no lookalikes).
    - The network id is the number 1. Missing, 0, 2, or the string "1" are refused.
-   - The wallet is an AI faucet wallet: role "ai", network "testnet", mainnetSigning false,
-     seed minted for this mode (prefix sAI-TESTNET-), and not the player's saved seed.
+   - The wallet is an AI wallet: role "ai", network "testnet", mainnetSigning false,
+     and not the player's saved seed. An in-memory wallet uses an sAI-TESTNET- seed.
+     A live wallet is accepted only by a handle this process registered from a faucet
+     response in this session. faucet and fundedBy flags alone are not enough.
    Signing and the in-memory ledger both call attempt(). A refusal throws before any balance moves
    and before any signature blob is returned. There is no mainnet signing path on an AI wallet.
 */
@@ -22,6 +24,67 @@
   var TESTNET_ID = 1;
   var userSeedFn = function () { return ""; };
   var journal = [];
+  var sessionSeeds = new Map();
+  var sessionSeq = 0;
+
+  function bufferLive(bytes) {
+    if (!bytes || bytes.length < 16) return false;
+    for (var i = 0; i < bytes.length; i++) if (bytes[i] === 0) return false;
+    return true;
+  }
+
+  function registerFaucetSeed(address, seed) {
+    if (typeof address !== "string" || !/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(address)) return null;
+    if (typeof seed !== "string" || seed.length < 16 || seed.indexOf(SEED_PREFIX) === 0) return null;
+    var bytes = new Uint8Array(seed.length);
+    for (var i = 0; i < seed.length; i++) {
+      var code = seed.charCodeAt(i);
+      if (code < 32 || code > 126) {
+        bytes.fill(0);
+        return null;
+      }
+      bytes[i] = code;
+    }
+    var handle = "faucet-" + (++sessionSeq);
+    sessionSeeds.set(handle, { bytes: bytes, address: address, wiped: false });
+    return handle;
+  }
+
+  function sessionLive(handle) {
+    var row = sessionSeeds.get(handle);
+    return !!(row && !row.wiped && bufferLive(row.bytes));
+  }
+
+  function readSessionSeed(handle) {
+    var row = sessionSeeds.get(handle);
+    if (!row || row.wiped || !bufferLive(row.bytes)) return "";
+    var text = "";
+    for (var i = 0; i < row.bytes.length; i++) text += String.fromCharCode(row.bytes[i]);
+    return text;
+  }
+
+  function wipeSessionSeed(handle) {
+    var row = sessionSeeds.get(handle);
+    if (!row) return false;
+    row.bytes.fill(0);
+    var zeroed = true;
+    for (var i = 0; i < row.bytes.length; i++) if (row.bytes[i] !== 0) zeroed = false;
+    row.wiped = true;
+    sessionSeeds.delete(handle);
+    return zeroed;
+  }
+
+  function userSeedValue() {
+    try { return userSeedFn() || ""; } catch (e) { return ""; }
+  }
+
+  function matchesUserSeedBytes(bytes) {
+    var userSeed = userSeedValue();
+    if (!userSeed || userSeed.length !== bytes.length) return false;
+    var same = true;
+    for (var i = 0; i < bytes.length; i++) if (userSeed.charCodeAt(i) !== bytes[i]) same = false;
+    return same;
+  }
 
   function fail(reason) { return { ok: false, reason: reason }; }
 
@@ -62,19 +125,27 @@
     if (wallet.role !== "ai") return fail("wallet-not-ai");
     if (wallet.network !== "testnet") return fail("wallet-not-testnet");
     if (wallet.mainnetSigning !== false) return fail("mainnet-signing-enabled");
-    if (typeof wallet.seed !== "string" || wallet.seed.length < 16) return fail("seed-not-ai-testnet");
-    var synthetic = wallet.seed.indexOf(SEED_PREFIX) === 0 && wallet.seed.length >= SEED_PREFIX.length + 8 && typeof wallet.address === "string" && wallet.address.indexOf("rAI") === 0;
-    var classic = typeof wallet.address === "string" && /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(wallet.address);
-    var fromFaucet = wallet.faucet === true && wallet.fundedBy === FAUCET_ORIGIN && classic && wallet.seed.indexOf(SEED_PREFIX) !== 0;
-    if (!synthetic && !fromFaucet) {
-      if (typeof wallet.address === "string" && wallet.address.indexOf("rAI") === 0) return fail("seed-not-ai-testnet");
+    if (wallet.mainnetSeed || wallet.mainnetKey) return fail("mainnet-key-present");
+    var address = typeof wallet.address === "string" ? wallet.address : "";
+    var classic = /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(address);
+    var synthetic = typeof wallet.seed === "string" && wallet.seed.indexOf(SEED_PREFIX) === 0 && wallet.seed.length >= SEED_PREFIX.length + 8 && address.indexOf("rAI") === 0;
+    if (wallet.seedHandle) {
+      var row = sessionSeeds.get(wallet.seedHandle);
+      if (!row || row.wiped || !bufferLive(row.bytes)) return fail("seed-not-from-faucet-session");
+      if (wallet.faucet !== true || wallet.fundedBy !== FAUCET_ORIGIN) return fail("seed-not-from-faucet-session");
+      if (!classic || address !== row.address) return fail("address-not-ai");
+      if (typeof wallet.seed === "string" && wallet.seed.length > 0) return fail("seed-not-from-faucet-session");
+      if (matchesUserSeedBytes(row.bytes)) return fail("user-seed-refused");
+      return { ok: true };
+    }
+    if (wallet.faucet === true || wallet.fundedBy === FAUCET_ORIGIN) return fail("seed-not-from-faucet-session");
+    if (!synthetic) {
+      if (address.indexOf("rAI") === 0) return fail("seed-not-ai-testnet");
       if (!classic) return fail("address-not-ai");
       return fail("seed-not-ai-testnet");
     }
-    var userSeed = "";
-    try { userSeed = userSeedFn() || ""; } catch (e) { userSeed = ""; }
+    var userSeed = userSeedValue();
     if (userSeed && wallet.seed === userSeed) return fail("user-seed-refused");
-    if (wallet.mainnetSeed || wallet.mainnetKey) return fail("mainnet-key-present");
     return { ok: true };
   }
 
@@ -114,7 +185,7 @@
         network: w.network || "",
         address: w.address || "",
         mainnetSigning: w.mainnetSigning,
-        seedStored: seed.length > 0
+        seedStored: seed.length > 0 || sessionLive(w.seedHandle)
       }
     };
   }
@@ -214,7 +285,11 @@
     redact: redact,
     guardedClientFactory: guardedClientFactory,
     recent: recent,
-    resetJournal: resetJournal
+    resetJournal: resetJournal,
+    registerFaucetSeed: registerFaucetSeed,
+    readSessionSeed: readSessionSeed,
+    wipeSessionSeed: wipeSessionSeed,
+    sessionLive: sessionLive
   };
   root.MzAi = root.MzAi || {};
   root.MzAi.guard = api;

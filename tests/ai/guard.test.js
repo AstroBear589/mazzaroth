@@ -85,6 +85,73 @@ test("bot payment and swap move test balances, and a mainnet attempt moves nothi
   assert.ok(report.balances[a].SDT < 500);
 });
 
+test("faucet flags do not admit a classic seed, and wipe zeros the session buffer", () => {
+  const address = "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh";
+  const forged = {
+    role: "ai",
+    network: "testnet",
+    mainnetSigning: false,
+    address: address,
+    seed: "snoPBrXtMeMyMHUVTgbuqAfg1SUTb",
+    faucet: true,
+    fundedBy: Guard.FAUCET_ORIGIN
+  };
+  assert.equal(Guard.evaluate({ kind: "sign", endpoint: Guard.CANONICAL, networkId: 1, wallet: forged, tx: TX }).reason, "seed-not-from-faucet-session");
+  const body = {
+    account: { classicAddress: address, secret: "sTESTNETSESSIONONLY01" },
+    seed: "sTESTNETSESSIONONLY01"
+  };
+  const live = Wallet.ingestFaucetResponse(body);
+  assert.equal(body.seed, "");
+  assert.equal(body.account.secret, "");
+  assert.equal(live.seed, undefined);
+  assert.equal(Guard.sessionLive(live.seedHandle), true);
+  const signed = Guard.sign(TX, live, Guard.CANONICAL, 1);
+  assert.equal(signed.testnet, true);
+  assert.equal(JSON.stringify(Guard.recent()).includes("sTESTNETSESSIONONLY01"), false);
+  const again = Wallet.ingestFaucetResponse({
+    account: { classicAddress: address, secret: "sTESTNETSESSIONONLY02" },
+    seed: "sTESTNETSESSIONONLY02"
+  });
+  assert.equal(Guard.wipeSessionSeed(again.seedHandle), true);
+  assert.equal(Guard.sessionLive(again.seedHandle), false);
+  const handle = live.seedHandle;
+  Wallet.wipe(live);
+  assert.equal(live.seed, "");
+  assert.equal(live.seedHandle, "");
+  assert.equal(Guard.sessionLive(handle), false);
+  assert.equal(Guard.evaluate({
+    kind: "sign",
+    endpoint: Guard.CANONICAL,
+    networkId: 1,
+    wallet: { role: "ai", network: "testnet", mainnetSigning: false, address: address, faucet: true, fundedBy: Guard.FAUCET_ORIGIN, seedHandle: handle, seed: "" },
+    tx: TX
+  }).reason, "seed-not-from-faucet-session");
+});
+
+test("a browser call does not touch the faucet until arm and confirm", async () => {
+  global.document = {};
+  let fetched = false;
+  const fetch = () => { fetched = true; return Promise.resolve({ ok: true, json: () => Promise.resolve({}) }); };
+  const xrpl = { Client: function () { fetched = true; }, Wallet: {} };
+  try {
+    await assert.rejects(() => Wallet.runLive({ fetch: fetch, xrpl: xrpl }), (e) => e.code === "MZ_AI_WALLET_UNCONFIRMED");
+    await assert.rejects(() => Wallet.runLive({ confirmed: true, fetch: fetch, xrpl: xrpl }), (e) => e.code === "MZ_AI_WALLET_UNCONFIRMED");
+    assert.equal(fetched, false);
+    Wallet.arm();
+    await assert.rejects(() => Wallet.runLive({
+      confirmed: true,
+      endpoint: "wss://s1.ripple.com",
+      networkId: 0,
+      fetch: fetch,
+      xrpl: xrpl
+    }), (e) => e.code === "MZ_AI_WALLET_BLOCKED");
+    assert.equal(fetched, false);
+  } finally {
+    delete global.document;
+  }
+});
+
 test("a live broadcast refuses mainnet before the faucet or a submit", async () => {
   let fetched = false;
   let constructed = false;

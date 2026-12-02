@@ -5,11 +5,16 @@ const path = require("path");
 const OUT = path.join(__dirname, "../../qa/wallet-reports");
 
 test("the wallet demo broadcasts on Testnet and the overlay shows explorer links", async ({ page }) => {
+  test.skip(!process.env.MZ_LIVE_TESTNET, "live Testnet broadcast is opt-in via MZ_LIVE_TESTNET=1");
   test.setTimeout(180000);
   fs.mkdirSync(OUT, { recursive: true });
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("dialog", (dialog) => dialog.accept());
   await page.goto("/ai-match.html?mzai=wallet");
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.__mzAiWallet || null)).toBe(null);
+  await page.click("#ai-wallet");
   await page.waitForFunction(() => window.__mzAiWallet && (window.__mzAiWallet.clip || window.__mzAiWallet.error), null, { timeout: 150000 });
   const report = await page.evaluate(() => {
     const row = Object.assign({}, window.__mzAiWallet);

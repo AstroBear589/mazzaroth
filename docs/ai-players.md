@@ -24,7 +24,7 @@ Then open one of these:
 | `http://127.0.0.1:8080/ai-match.html?mzai=race&vs=cpu&diff=normal&bots=3` | You fly one ship. Three AI ships race the rings. |
 | `http://127.0.0.1:8080/ai-match.html?mzai=race&vs=ai&diff=hard&bots=4&record=1` | Four AI ships. The browser records the canvas. |
 | `http://127.0.0.1:8080/ai-match.html?mzai=dogfight&vs=ai&diff=legendary&bots=4&record=1` | AI dogfight. Shots are projectiles. |
-| `http://127.0.0.1:8080/ai-match.html?mzai=wallet` | Funds two AI wallets from the official Testnet faucet, broadcasts a 10 TestXRP payment and a 40 RLD issued-currency transfer, and draws the testnet.xrpl.org links. |
+| `http://127.0.0.1:8080/ai-match.html?mzai=wallet` | Opens the wallet demo and waits. Nothing is funded until you press Wallet demo and accept the confirm dialog. That dialog is what asks the official Testnet faucet for two wallets, then broadcasts a 10 TestXRP payment and a 40 RLD issued-currency transfer. |
 | `http://127.0.0.1:8080/?mzai=1` | Dev panel on the normal title screen. |
 | `http://127.0.0.1:8080/?mzai=pilot&diff=normal` | After you launch the game, an AI flies Ursa One by sending W A S D, arrows, Shift, and F. Esc releases it. |
 
@@ -109,16 +109,26 @@ Allowed only when all of these hold:
 - Scheme is `wss:` or `https:`. Userinfo, query strings, hashes, and lookalike hosts are refused.
 - `networkId` is the number `1`. `0` (mainnet), `2` (devnet), missing, and the string `"1"` are refused.
 - The wallet has `role: "ai"`, `network: "testnet"`, and `mainnetSigning: false`.
-- An in-memory wallet uses an `rAI` address and an `sAI-TESTNET-` seed. A live wallet is one the official faucet just returned: `faucet: true`, `fundedBy` is `https://faucet.altnet.rippletest.net`, and the address is a classic `r` address. A family seed with neither of those is refused.
+- An in-memory wallet uses an `rAI` address and an `sAI-TESTNET-` seed. A live wallet is accepted only when this page registered its seed from a faucet response in this session. Setting `faucet: true` and `fundedBy` to the faucet origin does not admit some other classic seed.
 - The seed is not the player's `localStorage` key `mz.tw.s`.
 - If the transaction carries `NetworkID`, it is `1`.
 
 `guardedClientFactory(XRPL)` builds a client only for an allowlisted URL. After `connect()` it reads `server_info`. If `network_id` is not 1 it disconnects and throws. `submitAndWait` throws if that proof is missing.
 
-`runDemo()` is the offline proof that a refused mainnet call does not move a balance. `runLive()` is the wallet demo. It asks `https://faucet.altnet.rippletest.net/accounts` for two wallets, then broadcasts a 10 TestXRP payment and a trust line plus a 40 RLD payment. The public testnet has no SDT/RLUSD pool, so the live transfer is an issued currency with the same shape as a payment. Each receipt has `https://testnet.xrpl.org/transactions/` plus the hash. The canvas overlay draws those links, and the recording includes them. Seeds are wiped before the report is returned. They are not in the journal, the clip, or the repo. There is no mainnet signing flag to turn on.
+`runDemo()` is the offline proof that a refused mainnet call does not move a balance. `runLive()` is the wallet demo. A browser will not enter it on page load. The Wallet demo button calls `confirm`, and only a yes arms the call. It then asks `https://faucet.altnet.rippletest.net/accounts` for two wallets, then broadcasts a 10 TestXRP payment and a trust line plus a 40 RLD payment. The public testnet has no SDT/RLUSD pool, so the live transfer is an issued currency with the same shape as a payment. Each receipt has `https://testnet.xrpl.org/transactions/` plus the hash. The canvas overlay draws those links, and the recording includes them.
+
+The seed from that response is copied into a byte buffer owned by this session. The report, the journal, and the clip do not receive it. `wipe()` fills that buffer with zeros before the report is returned. There is no mainnet signing flag to turn on.
+
+`ai-match.html` sends a Content-Security-Policy of `default-src 'none'` with scripts and styles limited to this origin. The xrpl browser build is vendored at `vendor/xrpl/xrpl-latest-min.js`, so a static copy of the page does not need `node_modules`.
 
 ```
 npm run test:wallet
+```
+
+That command refuses mainnet, checks the session-seed rule, and opens the page without calling the faucet or broadcasting. The live broadcast is a separate opt-in:
+
+```
+MZ_LIVE_TESTNET=1 npm run test:wallet:live
 ```
 
 ## Bug harness and soak
