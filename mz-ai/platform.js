@@ -5,7 +5,7 @@
 (function (root) {
   "use strict";
 
-  var REQUIRED = ["iphone", "pc", "xbox", "playstation"];
+  var REQUIRED = ["iphone", "pc", "xbox", "playstation", "xaman"];
   var DEADZONE = 0.16;
   var SENS_MIN = 0.3;
   var SENS_MAX = 3;
@@ -206,7 +206,7 @@
       boost: !!input.boost,
       brake: !!input.brake
     };
-    if (state.kind === "iphone" || state.kind === "android") {
+    if (state.kind === "iphone" || state.kind === "android" || state.kind === "xaman") {
       if (root.MzAi && root.MzAi.touch) root.MzAi.touch.drive(input);
       state.lastRead = root.MzAi.touch.read();
       return state.lastRead;
@@ -246,7 +246,7 @@
   }
 
   function read() {
-    if (state.kind === "iphone" || state.kind === "android") return root.MzAi.touch.read();
+    if (state.kind === "iphone" || state.kind === "android" || state.kind === "xaman") return root.MzAi.touch.read();
     if (state.kind === "pc") return readKeys();
     if (state.pad) return readPad();
     return { stickYaw: 0, stickPitch: 0, fire: false, boost: false, brake: false, aim: 0 };
@@ -254,7 +254,7 @@
 
   function follow() {
     if (!state.lastCmd || !state.lastRead) return 0;
-    if (state.kind === "iphone" || state.kind === "android") {
+    if (state.kind === "iphone" || state.kind === "android" || state.kind === "xaman") {
       return root.MzAi.touch.follow ? root.MzAi.touch.follow() : 0;
     }
     if (state.kind === "pc") {
@@ -397,7 +397,7 @@
   }
 
   function checkQuality(selected) {
-    var want = (state.kind === "iphone" || state.kind === "android") ? "low" : "high";
+    var want = (state.kind === "iphone" || state.kind === "android" || state.kind === "xaman") ? "low" : "high";
     var ultra = { status: "not-in-build", note: "Graphics styles in this build are Low, Medium, and High. There is no Ultra entry." };
     return {
       status: selected === want ? "pass" : "fail",
@@ -437,7 +437,7 @@
     state.rumble = [];
     state.keyboardEvents = 0;
     state.active = true;
-    if (state.kind === "iphone" || state.kind === "android") {
+    if (state.kind === "iphone" || state.kind === "android" || state.kind === "xaman") {
       if (root.MzAi && root.MzAi.touch) root.MzAi.touch.mount(document.body);
     }
     if (PADS[state.kind]) installPad(state.kind);

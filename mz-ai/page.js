@@ -435,7 +435,7 @@
     var orientation = window.innerWidth >= window.innerHeight ? "landscape" : "portrait";
     var ua = navigator.userAgent || "";
     var engine = /Chrome|Chromium/.test(ua) ? "chromium" : "webkit";
-    var touchPlatform = platform === "iphone" || platform === "android";
+    var touchPlatform = platform === "iphone" || platform === "android" || platform === "xaman";
     panel.innerHTML = "<div class=\"tag\">TESTNET</div><div>" + platform + " · " + (prof.low ? "Low" : "High") + " · " + suite + "</div>";
     var keyboard = false;
     window.addEventListener("keydown", function () { keyboard = true; });
@@ -484,6 +484,12 @@
     }
 
     function tick(now) {
+      try { tickBody(now); } catch (err) {
+        pageErrors.push(String(err && err.stack || err));
+        finish();
+      }
+    }
+    function tickBody(now) {
       if (!started) { started = now; last = now; }
       var dt = Math.min(0.05, (now - last) / 1000) || (1 / 60);
       last = now;
@@ -512,6 +518,11 @@
     function finish() {
       if (closed) return;
       closed = true;
+      try { finishBody(); } catch (err) {
+        window.__mzAiPhone = { done: true, platform: platform, incidents: [{ id: "phone-crash", kind: "js", severity: "fail", message: String(err && err.stack || err) }], pageErrors: pageErrors.concat([String(err && err.stack || err)]) };
+      }
+    }
+    function finishBody() {
       var gaps = [];
       var stutters = 0;
       for (var g = 1; g < frames.length; g++) {
@@ -555,7 +566,17 @@
       Object.keys(platformChecks).forEach(function (name) {
         if (platformChecks[name].status === "fail") incident(name, name + " check failed");
       });
-      if ((platform === "iphone" || platform === "android") && heap != null && heap > budget) incident("memory", "heap " + heap + " is over the 1 GB Low budget");
+      if ((platform === "iphone" || platform === "android" || platform === "xaman") && heap != null && heap > budget) incident("memory", "heap " + heap + " is over the 1 GB Low budget");
+      var xapp = null;
+      if (platform === "xaman" && MzAi.xapp && MzAi.xapp.run) {
+        xapp = MzAi.xapp.run();
+        if (xapp.ultraPack && xapp.ultraPack.loaded) incident("ultra", "the xApp loaded the heavy Ultra pack");
+        if (xapp.layout && xapp.layout.status === "fail") incident("xapp-layout", "a control sits outside the xApp safe area");
+        (xapp.flows || []).forEach(function (flow) {
+          if (flow.status === "fail") incident("xapp-" + flow.id, flow.reason || flow.id);
+        });
+        if (xapp.mainnetOpened) incident("wallet", "a mainnet sign request was opened");
+      }
       if (avg > 50) incident("stutter", "average frame " + avg.toFixed(1) + "ms");
       if (frames.length < 8) incident("stutter", "only " + frames.length + " frames were drawn");
       if (suite === "100-player" && drawn !== 100) incident("render", "rendered " + drawn + " of 100 players");
@@ -570,7 +591,7 @@
       window.__mzAiPhone = {
         done: true,
         emulation: true,
-        emulationNote: "Playwright emulation and virtual gamepads are not real hardware. A spot check on a real iPhone, a real Xbox pad, and a real PlayStation pad is still recommended.",
+        emulationNote: "Playwright emulation, virtual gamepads, and the mocked Xaman xApp are not real hardware. Real Xaman signing cannot be automated. It needs the user's phone and approval. A spot check on a real iPhone, a real Xbox pad, a real PlayStation pad, and a real Xaman app is still recommended.",
         platform: platform,
         secondary: platform === "android",
         profile: flag("profile", ""),
@@ -580,7 +601,8 @@
         dpr: window.devicePixelRatio || 1,
         engine: engine,
         quality: selectedQuality,
-        ultra: "not-in-build",
+        ultra: platform === "xaman" ? "not-loaded" : "not-in-build",
+        xapp: xapp,
         input: MzAi.platform.inputName(),
         keyboard: keyboard,
         checks: platformChecks,

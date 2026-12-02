@@ -17,8 +17,8 @@ function table(body) {
   return out;
 }
 
-test("the four required platforms are iPhone, PC, Xbox, and PlayStation", function () {
-  assert.deepEqual(platform.REQUIRED, ["iphone", "pc", "xbox", "playstation"]);
+test("the required platforms are iPhone, PC, Xbox, PlayStation, and Xaman", function () {
+  assert.deepEqual(platform.REQUIRED, ["iphone", "pc", "xbox", "playstation", "xaman"]);
   assert.equal(platform.REQUIRED.indexOf("android"), -1);
 });
 

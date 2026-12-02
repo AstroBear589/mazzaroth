@@ -76,6 +76,15 @@ module.exports = portForThisRun().then(function (port) {
         })
       },
       {
+        name: "xaman-xapp",
+        testMatch: /phone\.spec\.js/,
+        use: Object.assign({}, iphone, {
+          defaultBrowserType: "webkit",
+          browserName: "webkit",
+          userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Xaman xumm/xapp"
+        })
+      },
+      {
         name: "android-mid-pixel5",
         testMatch: /phone\.spec\.js/,
         use: Object.assign({}, devices["Pixel 5"], { browserName: "chromium" })

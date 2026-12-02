@@ -250,9 +250,9 @@ Each row is one of:
 
 ## Platform matrix
 
-Every AI suite runs on four input platforms: soak, feel, playthrough, multiplayer, and the 100-player rendered view. The command is `npm run test:phone` (the same run as `npm run test:platform`). Each report has a `summary` of pass or fail per suite, and each suite row has pass or fail for glyphs, deadzone, sensitivity, rumble, camera, and quality.
+Every AI suite runs on five input platforms: soak, feel, playthrough, multiplayer, and the 100-player rendered view. The command is `npm run test:phone` (the same run as `npm run test:platform`). Each report has a `summary` of pass or fail per suite, and each suite row has pass or fail for glyphs, deadzone, sensitivity, rumble, camera, and quality.
 
-The four platforms:
+The five platforms:
 
 | Platform | Browser | Input | Quality |
 | --- | --- | --- | --- |
@@ -260,8 +260,9 @@ The four platforms:
 | PC | Desktop Chromium | Keyboard and mouse. | High. Ultra is not a graphics style in this build. |
 | Xbox | Desktop Chromium | Virtual gamepad, `mapping: "standard"`, id with vendor `045e`. | High. |
 | PlayStation | Desktop Chromium | Virtual gamepad, `mapping: "standard"`, id with vendor `054c` and DualSense. | High. |
+| Xaman xApp | iOS WebKit, a Xaman user agent, `xAppToken` and `xAppStyle` launch params | On-screen touch inside the xApp safe area. | Low. The heavy Ultra profile is not loaded. Heap budget 1 GB when a heap is exposed. |
 
-Pixel 5 Android emulation still runs, as a secondary profile. It is not one of the four.
+Pixel 5 Android emulation still runs, as a secondary profile. It is not one of the five.
 
 A virtual gamepad replaces `navigator.getGamepads`. Xbox buttons are A B X Y, LB RB LT RT, View, and Menu. PlayStation buttons are Cross, Circle, Square, Triangle, L1 R1 L2 R2, Create, and Options. Those names and the indices 0 through 15 are the remap steps in `mz-pad-ps.js`. Prompts and the training line use the same glyph table as `game.js` (`Mm`): Xbox letters, or PlayStation Cross, Circle, Square, Triangle, L2, Create, and Options. The phone HUD keeps the on-screen letters A X B Y LT RT, which is what the touch buttons in the client show.
 
@@ -269,7 +270,13 @@ The stick deadzone checked on the pads is the game's radial curve, `XH = 0.16` i
 
 Failures use the same incident shape as the soak harness. Each project writes `qa/platform-<profile>.json`.
 
-This is emulation, and the gamepads are virtual. They are not a physical iPhone, a physical Xbox controller, or a physical PlayStation controller. A spot check on the real hardware is still recommended. The report text says that, and so does this section.
+The safe insets in that emulation are the test container's own insets, 47 px on top and 34 px on the bottom. They are not a number published by Xaman. Controls have to sit inside that box.
+
+The Xaman column is a mocked xApp WebView. It installs `xumm.xapp` and `ReactNativeWebView` with the commands the game already posts: `ready`, `close`, `openSignRequest`, plus payload resolved, payload rejected, and the theme from `xAppStyle`. The AI playthrough runs on the touch controls. The wallet rows are sign-in, payment, a trust line, an Ursa Exchange offer, an NFT mint, a separate land NFT, a separate house NFT, and an escrow. Each sign request is built like the game's ledger helpers and has to pass the Testnet guard. A mainnet endpoint is refused before `openSignRequest`. The Ursa Exchange screen itself is a practice swap and does not submit. The launch token is only checked for presence. It is not stored in the report.
+
+Real Xaman signing cannot be automated. It needs the user's phone and an approval in the Xaman app. This mock does not submit a payload and does not move funds. A real-device check in Xaman is still needed.
+
+This is emulation, and the gamepads and the xApp SDK are virtual. They are not a physical iPhone, a physical Xbox controller, a physical PlayStation controller, or the Xaman app on a phone. A spot check on the real hardware is still recommended. The report text says that, and so does this section.
 
 The multiplayer row is the local AI dogfight. It does not open the live Supabase socket. The 100-player row draws 100 markers and moves them from that platform's input. It does not raise the game's shard cap. WebKit does not expose `performance.memory`, so an iPhone row says `memoryStatus: "not-exposed"` unless a heap was actually readable. A measured iPhone heap over 1 GB fails.
 
