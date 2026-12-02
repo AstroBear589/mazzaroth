@@ -149,7 +149,7 @@
     ctx.textAlign = "left";
     var label = (world.mode || "") + "  ·  " + (world.difficulty || "") + "  ·  seed " + world.seed;
     ctx.fillText(label, 12, h - 16);
-    if (world.finished) {
+    if (world.completed) {
       ctx.textAlign = "center";
       ctx.font = "700 28px system-ui, sans-serif";
       ctx.fillStyle = "#F5B800";

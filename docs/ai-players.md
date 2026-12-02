@@ -166,7 +166,7 @@ npm run test:soak
 
 `npm test` is the Node harness: physics, brain, wallet guard, matches, and injected faults. It does not need a browser.
 
-`npm run test:soak` serves the repo and opens `ai-match.html?mzai=soak` in Chromium. It fast-forwards AI-vs-AI races and dogfights, runs the wallet demo, tries a mainnet endpoint and expects a block, then records a short race. The process exits non-zero if any failure-severity incident or page error shows up.
+`npm run test:soak` serves the repo and opens `ai-match.html?mzai=soak` in Chromium. It fast-forwards a difficulty by field-size sweep of ring races, plus hard and legendary dogfights, and fails if a race or those dogfights do not actually finish. It runs the wallet demo, tries a mainnet endpoint and expects a block, then records a short race. The process exits non-zero if any failure-severity incident or page error shows up. `?mzai=race`, `?mzai=dogfight`, and `?mzai=melee` publish `window.__mzAiResult` with the result and its incidents while the match runs. A match that stops because the clock ran out does not draw FINISH.
 
 Reports land in `qa/ai-reports/` (gitignored):
 

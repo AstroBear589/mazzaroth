@@ -34,7 +34,10 @@ test("soak runs AI matches, blocks mainnet, and writes a playable clip", async (
   }, null, 2));
   expect(errors, errors.join("\n")).toEqual([]);
   expect(result.ok, JSON.stringify(result.summary && result.summary.incidents, null, 2)).toBe(true);
-  expect(result.matches).toBeGreaterThanOrEqual(4);
+  expect(result.matches).toBeGreaterThanOrEqual(8);
+  const races = (result.summary.matches || []).filter((row) => row.mode === "race");
+  expect(races.length).toBeGreaterThanOrEqual(8);
+  expect(races.every((row) => row.completed)).toBe(true);
   expect(result.summary.wallet.label).toBe("TESTNET");
   expect(result.summary.wallet.networkId).toBe(1);
   expect(result.clipBytes).toBeGreaterThan(1500);
@@ -83,6 +86,15 @@ test("one story recording can find Yanuwn while the lock is open", async ({ page
   const buf = writeClip("yanuwn-once.webm", once.clip);
   expect(looksPlayable(buf)).toBe(true);
   fs.writeFileSync(path.join(OUT, "yanuwn-story.json"), JSON.stringify(story, null, 2));
+});
+
+test("a race url exposes the result and its incidents", async ({ page }) => {
+  await page.goto("/ai-match.html?mzai=race&vs=ai&diff=hard&bots=2");
+  await page.waitForFunction(() => window.__mzAiResult && window.__mzAiResult.mode === "race" && window.__mzAiResult.result, null, { timeout: 15000 });
+  const live = await page.evaluate(() => window.__mzAiResult);
+  expect(Array.isArray(live.incidents)).toBe(true);
+  expect(live.result.mode).toBe("race");
+  expect(typeof live.completed).toBe("boolean");
 });
 
 test("the dev flag draws a testnet panel and does not throw from the boot script", async ({ page }) => {

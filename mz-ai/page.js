@@ -137,13 +137,17 @@
       cam = MzAi.view.smoothCam(cam, match.spectator());
       var view = match.viewState();
       MzAi.view.draw(ctx, view, cam, canvas.width, canvas.height);
+      publishResult(match, false);
       var lead = match.world.leader();
       log(opts.mode + " " + opts.difficulty + " seed " + opts.seed + "\n" +
         (lead ? lead.id + (opts.mode === "race" ? " ring " + lead.ring : " hp " + Math.round(lead.hp)) : "") +
         "\n" + match.t.toFixed(1) + "s" + (match.finished ? "  finished" : ""));
       var cap = opts.seconds || 0;
       if (!match.finished && !(cap && tWall >= cap)) live.raf = requestAnimationFrame(frame);
-      else if (opts.onDone) opts.onDone(match, recP);
+      else {
+        publishResult(match, true);
+        if (opts.onDone) opts.onDone(match, recP);
+      }
     }
     MzAi.view.draw(ctx, match.viewState(), match.spectator(), canvas.width, canvas.height);
     live.raf = requestAnimationFrame(frame);
@@ -195,11 +199,30 @@
     };
   }
 
-  function fastOne(mode, seed, fault) {
+  function fastOne(mode, seed, fault, difficulty, bots) {
+    var limit = mode === "race" ? 170 : 80;
     var m = MzAi.match.createMatch({
-      mode: mode, seed: seed, difficulty: "normal", bots: 4, fault: fault || null, maxTime: 90, rings: 8
+      mode: mode,
+      seed: seed,
+      difficulty: difficulty || "normal",
+      bots: bots || 4,
+      fault: fault || null,
+      maxTime: limit,
+      rings: 6
     });
-    return m.run(90);
+    return m.run(limit);
+  }
+
+  function publishResult(match, done) {
+    var res = match.result();
+    window.__mzAiResult = {
+      mode: res.mode,
+      done: !!done,
+      completed: !!res.completed,
+      timedOut: !!res.timedOut,
+      result: res,
+      incidents: res.incidents || []
+    };
   }
 
   async function runSoak() {
@@ -208,12 +231,31 @@
     var fault = flag("fault", "");
     var incidents = [];
     var summaries = [];
-    for (var i = 0; i < n; i++) {
-      ["race", "dogfight"].forEach(function (mode) {
-        var res = fastOne(mode, (base + i * 997 + (mode === "dogfight" ? 13 : 0)) | 0, i === 0 && mode === "race" ? fault : "");
-        summaries.push({ mode: mode, seed: res.seed, ok: res.ok, winner: res.winner, t: +res.t.toFixed(2) });
-        res.incidents.forEach(function (inc) { incidents.push(inc); });
+    function keep(res, mode, diff, bots, faultName) {
+      summaries.push({
+        mode: mode, seed: res.seed, difficulty: diff, bots: bots,
+        ok: res.ok, completed: !!res.completed, timedOut: !!res.timedOut,
+        winner: res.winner, t: +res.t.toFixed(2)
       });
+      res.incidents.forEach(function (inc) { incidents.push(inc); });
+      if (!faultName && !res.completed) {
+        incidents.push({
+          kind: "no-finish", severity: "fail", mode: mode, seed: res.seed, difficulty: diff,
+          message: mode + " " + diff + " with " + bots + " pilots did not finish",
+          timestamp: new Date().toISOString(), replay: []
+        });
+      }
+    }
+    if (fault) {
+      keep(fastOne("race", base, fault, "normal", 4), "race", "normal", 4, fault);
+    } else {
+      ["easy", "normal", "hard", "legendary"].forEach(function (diff, di) {
+        [2, 4].forEach(function (bots) {
+          keep(fastOne("race", base + di * 19 + bots, "", diff, bots), "race", diff, bots, "");
+        });
+      });
+      keep(fastOne("dogfight", 2, "", "hard", 4), "dogfight", "hard", 4, "");
+      keep(fastOne("dogfight", 3, "", "legendary", 4), "dogfight", "legendary", 4, "");
     }
     var walletReport = null;
     var walletBlocked = false;

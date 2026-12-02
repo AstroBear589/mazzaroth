@@ -21,42 +21,73 @@
       self: {
         pos: p(ctx.self.pos), vel: p(ctx.self.vel),
         yaw: ctx.self.yaw, pitch: ctx.self.pitch,
-        hp: ctx.self.hp, alive: ctx.self.alive !== false
+        hp: ctx.self.hp, alive: ctx.self.alive !== false,
+        index: ctx.self.index || 0
       },
       waypoint: p(ctx.waypoint),
       enemyPos: p(ctx.enemyPos),
       enemyVel: p(ctx.enemyVel),
       enemyDist: ctx.enemyDist || 0,
-      neighbor: p(ctx.neighbor)
+      neighbor: p(ctx.neighbor),
+      shotSpeed: ctx.shotSpeed || 0,
+      aliveCount: ctx.aliveCount || 0
     };
   }
 
-  function steerToward(self, target) {
+  /* The ship yaws at about 1.5 rad/s per full stick and pitches at about 1.2.
+   A delayed snapshot still shows the old heading, so a raw proportional stick
+   keeps turning after the nose has already arrived, then the brake catches it
+   and the pilot oscillates. Predict the nose forward by the reaction delay
+   using the stick already held, then ease the new command in. */
+  function steerToward(self, target, memory, reaction) {
     var dir = Vec.sub(target, self.pos);
     var want = Phys.yawPitchOf(dir);
-    var yawErr = Util.wrapAngle(want.yaw - self.yaw);
-    var pitchErr = want.pitch - self.pitch;
-    return {
-      /* Positive stickYaw is stick-right, which is positive o in Cp, which yaws toward +X. */
-      stickYaw: Util.clamp(-yawErr / 0.9, -1, 1),
-      stickPitch: Util.clamp(-pitchErr / 0.4, -1, 1),
-      yawErr: yawErr,
-      pitchErr: pitchErr
-    };
+    var heldYaw = memory ? memory.yaw : 0;
+    var heldPitch = memory ? memory.pitch : 0;
+    var delay = reaction > 0 ? reaction : 0;
+    var yawNow = self.yaw - heldYaw * 1.5 * delay;
+    var pitchNow = Util.clamp(self.pitch - heldPitch * 1.2 * delay, -Phys.PITCH_MAX, Phys.PITCH_MAX);
+    var yawErr = Util.wrapAngle(want.yaw - yawNow);
+    var pitchErr = want.pitch - pitchNow;
+    var rawYaw = Util.clamp(-yawErr / 0.9, -1, 1);
+    var rawPitch = Util.clamp(-pitchErr / 0.4, -1, 1);
+    if (!memory) {
+      return { stickYaw: rawYaw, stickPitch: rawPitch, yawErr: yawErr, pitchErr: pitchErr };
+    }
+    var tau = 0.07;
+    var dt = memory.dt > 0 && memory.dt < 0.2 ? memory.dt : 1 / 60;
+    var blend = 1 - Math.exp(-dt / tau);
+    memory.yaw += (rawYaw - memory.yaw) * blend;
+    memory.pitch += (rawPitch - memory.pitch) * blend;
+    return { stickYaw: memory.yaw, stickPitch: memory.pitch, yawErr: yawErr, pitchErr: pitchErr };
   }
 
-  function think(ctx, pilot, rng) {
+  function think(ctx, pilot, rng, memory, liveSelf) {
     var input = Phys.blankInput();
     if (!ctx.self || ctx.self.alive === false) return input;
     var aim = ctx.waypoint;
     if ((ctx.mode === "dogfight" || ctx.mode === "melee") && ctx.enemyPos) {
-      var lead = 0.04 + pilot.lookahead * 0.12;
+      var gap = ctx.enemyDist > 0 ? ctx.enemyDist : Vec.dist(ctx.self.pos, ctx.enemyPos);
+      var shot = ctx.shotSpeed > 0 ? ctx.shotSpeed : 980;
+      var ev = ctx.enemyVel || { x: 0, y: 0, z: 0 };
+      var sv = (liveSelf && liveSelf.vel) || ctx.self.vel || { x: 0, y: 0, z: 0 };
+      var tof = gap / shot;
+      if (gap < 800) {
+        for (var iter = 0; iter < 3; iter++) {
+          var px = ctx.enemyPos.x + (ev.x - sv.x * 0.35) * tof;
+          var py = ctx.enemyPos.y + (ev.y - sv.y * 0.35) * tof;
+          var pz = ctx.enemyPos.z + (ev.z - sv.z * 0.35) * tof;
+          tof = Math.sqrt((px - ctx.self.pos.x) * (px - ctx.self.pos.x) + (py - ctx.self.pos.y) * (py - ctx.self.pos.y) + (pz - ctx.self.pos.z) * (pz - ctx.self.pos.z)) / shot;
+        }
+      } else tof = 0;
+      var skill = 0.75 + 0.25 * Math.min(1.2, pilot.lookahead || 0);
+      tof *= skill;
       aim = {
-        x: ctx.enemyPos.x + (ctx.enemyVel ? ctx.enemyVel.x : 0) * lead,
-        y: ctx.enemyPos.y + (ctx.enemyVel ? ctx.enemyVel.y : 0) * lead,
-        z: ctx.enemyPos.z + (ctx.enemyVel ? ctx.enemyVel.z : 0) * lead
+        x: ctx.enemyPos.x + (ev.x - sv.x * 0.35) * tof,
+        y: ctx.enemyPos.y + (ev.y - sv.y * 0.35) * tof,
+        z: ctx.enemyPos.z + (ev.z - sv.z * 0.35) * tof
       };
-      if (ctx.self.hp < 32 && rng() < pilot.decision) {
+      if (ctx.self.hp < 18 && rng() < pilot.decision * 0.35) {
         aim = {
           x: ctx.self.pos.x * 2 - aim.x,
           y: ctx.self.pos.y + 30,
@@ -75,15 +106,26 @@
       y: aim.y + Util.gauss(rng) * err * 18,
       z: aim.z + Util.gauss(rng) * err * 36
     };
-    var steer = steerToward(ctx.self, noisy);
+    /* Where to go comes from the delayed picture. Tiers whose delay is long enough
+       to wind up the proportional stick, but short enough that the picture is
+       still the same turn, steer with the nose they have now. A very slow
+       reaction keeps steering from the picture it was given. */
+    var useLive = pilot.reaction < 0.3 && liveSelf;
+    var steer = steerToward(useLive ? liveSelf : ctx.self, noisy, useLive ? memory : null, 0);
     input.stickYaw = steer.stickYaw;
     input.stickPitch = steer.stickPitch;
+    if (ctx.mode === "dogfight") {
+      input.stickYaw = Util.clamp(-steer.yawErr / 0.15, -1, 1);
+      input.stickPitch = Util.clamp(-steer.pitchErr / 0.2, -1, 1);
+    }
     /* Turn radius is speed / yaw-rate. At cruise the ship cannot pivot inside a ring,
        so a wide heading error means brake, the same X key a player uses to slow down. */
     var absYaw = Math.abs(steer.yawErr);
     var brakeAt = 0.5 + (1 - pilot.decision) * 0.55;
-    var speed = Vec.len(ctx.self.vel || { x: 0, y: 0, z: 0 });
-    if (absYaw > brakeAt && speed > 48) {
+    var body = useLive ? liveSelf : ctx.self;
+    var speed = Vec.len(body.vel || { x: 0, y: 0, z: 0 });
+    var brakeAbove = ctx.mode === "dogfight" ? 90 : 48;
+    if (absYaw > brakeAt && speed > brakeAbove) {
       input.forward = 0;
       input.brake = 1;
       input.boost = 0;
@@ -92,10 +134,11 @@
       input.boost = absYaw < 0.32 && Math.abs(steer.pitchErr) < 0.28 && rng() < (0.25 + pilot.decision * 0.75) ? 1 : 0;
     }
     if ((ctx.mode === "dogfight" || ctx.mode === "melee") && ctx.enemyPos) {
-      var to = Vec.normalize(Vec.sub(noisy, ctx.self.pos));
-      var nose = Phys.forward(ctx.self.yaw, ctx.self.pitch);
+      var to = Vec.normalize(Vec.sub(noisy, body.pos));
+      var nose = Phys.forward(body.yaw, body.pitch);
       var ang = Math.acos(Util.clamp(Vec.dot(nose, to), -1, 1));
-      var gate = 0.22 + pilot.aimError * 0.5;
+      var gate = Math.min(0.5, Math.atan(16 / Math.max(24, gap)) + 0.05 + pilot.aimError * 0.1);
+      if (ctx.mode === "dogfight") input.boost = 0;
       var shooting = ang < gate && rng() < (0.35 + pilot.decision * 0.65);
       input.fire = shooting ? 1 : 0;
       if (ctx.mode === "melee") {
@@ -110,10 +153,10 @@
       if (ctx.enemyDist > 0 && ctx.enemyDist < 36 && pilot.decision > 0.85) input.boost = 0;
     }
     if (ctx.neighbor) {
-      var away = Vec.sub(ctx.self.pos, ctx.neighbor);
-      var gap = Vec.len(away);
-      if (gap < 22 && gap > 0.5) {
-        var bias = steerToward(ctx.self, Vec.add(ctx.self.pos, away));
+      var away = Vec.sub(body.pos, ctx.neighbor);
+      var nearGap = Vec.len(away);
+      if (nearGap < 22 && nearGap > 0.5) {
+        var bias = steerToward(ctx.self, Vec.add(ctx.self.pos, away), null, 0);
         input.stickYaw = Util.clamp(input.stickYaw * 0.85 + bias.stickYaw * 0.15, -1, 1);
       }
     }
@@ -123,10 +166,14 @@
   function createBrain(diff, rng) {
     var pilot = typeof diff === "string" || !diff ? Diff.get(diff) : Object.assign(Diff.get(diff.id), diff);
     var samples = [];
+    var memory = { yaw: 0, pitch: 0, dt: 1 / 60, last: 0 };
     return {
       pilot: pilot,
       decide: function (ctx) {
         var snap = snapshot(ctx);
+        var dt = snap.now - memory.last;
+        memory.dt = dt > 0 && dt < 0.2 ? dt : 1 / 60;
+        memory.last = snap.now;
         samples.push({ t: snap.now, ctx: snap });
         var horizon = Math.max(2, pilot.reaction * 6);
         while (samples.length > 1 && snap.now - samples[0].t > horizon) samples.shift();
@@ -134,7 +181,7 @@
         var pick = null;
         for (var i = 0; i < samples.length; i++) if (samples[i].t <= want + 1e-6) pick = samples[i];
         if (!pick) return Phys.blankInput();
-        return think(pick.ctx, pilot, rng);
+        return think(pick.ctx, pilot, rng, memory, snap.self);
       }
     };
   }

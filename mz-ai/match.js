@@ -151,7 +151,9 @@
             harness.pushFrame(snap);
           }
         }
-        if (mode.over() || this.t > (opts.maxTime || 120)) this.finished = true;
+        var completed = mode.over();
+        if (completed || this.t > (opts.maxTime || 120)) this.finished = true;
+        this.completed = completed;
         return this;
       },
       snapshot: function () {
@@ -193,6 +195,8 @@
           crafts: mode.crafts,
           leader: lead,
           finished: this.finished,
+          completed: !!this.completed,
+          timedOut: !!(this.finished && !this.completed),
           format: format,
           lod: n >= 10,
           loadouts: looks
@@ -234,6 +238,8 @@
           t: this.t,
           winner: lead ? lead.id : "",
           finished: this.finished,
+          completed: !!this.completed,
+          timedOut: !!(this.finished && !this.completed),
           format: format,
           players: n,
           stats: mode.stats || null,
