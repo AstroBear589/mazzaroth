@@ -15,8 +15,13 @@ test("the wallet demo broadcasts on Testnet and the overlay shows explorer links
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.__mzAiWallet || null)).toBe(null);
   await page.click("#ai-wallet");
-  await page.waitForFunction(() => window.__mzAiWallet && (window.__mzAiWallet.clip || window.__mzAiWallet.error), null, { timeout: 150000 });
-  const report = await page.evaluate(() => {
+  await expect.poll(async () => {
+    return page.evaluate(function () {
+      var row = window.__mzAiWallet;
+      return !!(row && (row.clip || row.error));
+    });
+  }, { timeout: 150000 }).toBe(true);
+  const report = await page.evaluate(function () {
     const row = Object.assign({}, window.__mzAiWallet);
     delete row.clip;
     return { report: row, clip: window.__mzAiWallet.clip || "" };

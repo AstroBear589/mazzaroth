@@ -46,7 +46,12 @@ test("the wallet page stays idle until the button is confirmed", async ({ page }
 
   choice = "accept";
   await page.click("#ai-wallet");
-  await page.waitForFunction(() => window.__mzAiWallet && window.__mzAiWallet.ok === false);
+  await expect.poll(async () => {
+    return page.evaluate(function () {
+      var row = window.__mzAiWallet;
+      return !!(row && row.ok === false);
+    });
+  }).toBe(true);
   expect(hits.length).toBeGreaterThan(0);
   expect(hits.every((url) => url.startsWith("https://faucet.altnet.rippletest.net/"))).toBe(true);
   const failed = await page.evaluate(() => window.__mzAiWallet);
