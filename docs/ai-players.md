@@ -30,7 +30,7 @@ Then open one of these:
 
 Query names:
 
-- `mzai` — `race`, `dogfight`, `melee`, `wallet`, `soak`, `story`, `tournament`, `feel`, `pilot`, or `1` for the panel.
+- `mzai` — `race`, `dogfight`, `melee`, `wallet`, `soak`, `story`, `tournament`, `feel`, `phone`, `pilot`, or `1` for the panel.
 - `vs` — `ai` (everyone is CPU) or `cpu` (slot 0 is you).
 - `diff` — `easy`, `normal`, `hard`, `legendary`.
 - `bots` — AI ships. Capped at 4 on a machine with few cores or `deviceMemory <= 4`, otherwise 8.
@@ -247,6 +247,23 @@ Each row is one of:
 `performance` is a separate check. It steps a 4-ship dogfight for 180 frames and records average frame time, the slowest frame, frames slower than 32 ms, and the process heap. The heap budget is 1 GB because Low quality on a phone in the iPhone 11 class was asked to stay under that. The number is that request. It is not from a reference game, and the run is the harness process, not an iPhone 11.
 
 `observed.swingGapFrames` is the gap between two swings while attack is held. It is printed so it can be read. It is not scored against Mortal Kombat recovery, because those are different quantities.
+
+## Phone profiles
+
+Every AI suite also runs under a phone profile: soak, feel, playthrough, multiplayer, and a 100-player rendered client. The command is `npm run test:phone`.
+
+Playwright emulates two devices:
+
+- iPhone 11 Pro Max, WebKit, touch, devicePixelRatio 3, portrait and landscape.
+- Pixel 5 as the mid-range Android, Chromium, touch.
+
+The page is `ai-match.html?mzai=phone&quality=low&suite=soak`. `suite` is `soak`, `feel`, `playthrough`, `multiplayer`, or `crowd` (the 100-player view). An init script sets `deviceMemory` to 2 and `hardwareConcurrency` to 4 so the Low quality profile is the one that runs. The lead pilot's stick and fire go through the on-screen pad (`#mz-stick`, `#mz-fire`) as pointer events. The phone page does not listen for keys.
+
+Each device writes `qa/phone-<profile>.json`. A row has fps, frames slower than 32 ms, heap when the browser exposes it, touch-control failures, and HUD layout failures (a control off-screen, under 44 px, overlapping, or covered by the panel). Those failures use the same incident shape as the soak harness: kind, severity, mode, device, orientation, engine. The heap budget is 1 GB. That is the Low-quality phone limit. It is not a number from a reference game. WebKit does not expose `performance.memory`, so an iPhone row says `memoryStatus: "not-exposed"` unless a heap was actually readable. The Android Chromium row measures the heap and fails if it is over 1 GB. A measured iPhone heap over 1 GB fails the same way.
+
+This is device emulation. It is not a physical iPhone or a physical Android phone. Screen size, pixel ratio, and the browser engine are simulated on this machine. A spot check on a real iPhone is still recommended before treating a phone result as something a handset will do. The report text says that, and so does this section.
+
+The multiplayer row is the local AI dogfight. It does not open the live Supabase socket. The 100-player row draws 100 markers on the phone canvas and pans them from the stick. It does not raise the game's shard cap.
 
 ## Roadmap
 

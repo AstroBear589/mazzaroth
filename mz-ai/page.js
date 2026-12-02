@@ -21,18 +21,28 @@
   var canvas = document.getElementById("mz-ai-canvas");
   var panel = document.getElementById("mz-ai-panel");
   var ctx = canvas.getContext("2d");
+  if (flag("quality", "") === "low") {
+    prof.low = true;
+    prof.fps = 15;
+    prof.w = 854;
+    prof.h = 480;
+    prof.brainHz = 8;
+  }
   canvas.width = prof.w;
   canvas.height = prof.h;
 
   var held = {};
-  window.addEventListener("keydown", function (e) {
-    var tag = e.target && e.target.tagName;
-    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-    held[e.code] = true;
-    if (e.code === "Space" || e.code.indexOf("Arrow") === 0) e.preventDefault();
-  });
-  window.addEventListener("keyup", function (e) { held[e.code] = false; });
-  window.addEventListener("blur", function () { held = {}; });
+  var phoneMode = flag("mzai", "1") === "phone";
+  if (!phoneMode) {
+    window.addEventListener("keydown", function (e) {
+      var tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      held[e.code] = true;
+      if (e.code === "Space" || e.code.indexOf("Arrow") === 0) e.preventDefault();
+    });
+    window.addEventListener("keyup", function (e) { held[e.code] = false; });
+    window.addEventListener("blur", function () { held = {}; });
+  }
 
   function humanInput() {
     return {
@@ -410,6 +420,186 @@
     });
   }
 
+  function runPhone() {
+    var suite = flag("suite", "soak");
+    if (suite === "crowd" || suite === "100") suite = "100-player";
+    var orientation = window.innerWidth >= window.innerHeight ? "landscape" : "portrait";
+    var ua = navigator.userAgent || "";
+    var engine = /Chrome|Chromium/.test(ua) ? "chromium" : "webkit";
+    MzAi.touch.mount(document.body);
+    panel.innerHTML = "<div class=\"tag\">TESTNET</div><div>Low · touch · " + suite + "</div>";
+    var keyboard = false;
+    window.addEventListener("keydown", function () { keyboard = true; });
+
+    var match = null;
+    var story = null;
+    var crowd = [];
+    var feelReport = null;
+    var feelError = "";
+    if (suite === "playthrough") {
+      story = MzAi.playthrough.create({ seed: 2, difficulty: "hard", touch: true });
+    } else if (suite === "100-player") {
+      for (var i = 0; i < 100; i++) crowd.push({ x: (i % 10) * 36 - 180, z: Math.floor(i / 10) * 36 - 180 });
+    } else if (suite === "multiplayer") {
+      match = MzAi.match.createMatch({ mode: "dogfight", bots: 4, difficulty: "hard", seed: 2, touch: true, record: false, maxTime: 30 });
+    } else if (suite !== "feel") {
+      suite = "soak";
+      match = MzAi.match.createMatch({ mode: "race", bots: 2, difficulty: "normal", seed: 1, rings: 6, touch: true, record: false, maxTime: 30 });
+    }
+
+    var frames = [];
+    var follow = 0;
+    var followN = 0;
+    var drawn = 0;
+    var started = 0;
+    var last = 0;
+    var closed = false;
+
+    function paintCrowd(input) {
+      var panX = (input.stickYaw || 0) * 40;
+      var panY = (input.stickPitch || 0) * 40;
+      ctx.fillStyle = "#05030f";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#F5B800";
+      for (var n = 0; n < crowd.length; n++) {
+        var px = canvas.width / 2 + (crowd[n].x + panX) * 0.35;
+        var py = canvas.height / 2 + (crowd[n].z + panY) * 0.35;
+        ctx.fillRect(px, py, 3, 3);
+      }
+      drawn = crowd.length;
+    }
+
+    function trackFollow() {
+      if (typeof MzAi.touch.follow === "function") {
+        follow += MzAi.touch.follow();
+        followN++;
+      }
+    }
+
+    function tick(now) {
+      if (!started) { started = now; last = now; }
+      var dt = Math.min(0.05, (now - last) / 1000) || (1 / 60);
+      last = now;
+      frames.push(now);
+      if (match) {
+        match.step(dt);
+        trackFollow();
+        try { MzAi.view.draw(ctx, match.viewState(), { t: match.t }); } catch (e) {}
+      } else if (story) {
+        story.step(dt);
+        trackFollow();
+      } else if (crowd.length) {
+        var drive = { stickYaw: Math.sin(now / 400) * 0.6, stickPitch: 0.25, fire: false };
+        MzAi.touch.drive(drive);
+        trackFollow();
+        paintCrowd(MzAi.touch.read());
+      } else if (suite === "feel") {
+        var aim = { stickYaw: 0.45, stickPitch: -0.2, fire: (frames.length % 20) < 8 };
+        MzAi.touch.drive(aim);
+        trackFollow();
+      }
+      if (now - started < 1600) requestAnimationFrame(tick);
+      else finish();
+    }
+
+    function finish() {
+      if (closed) return;
+      closed = true;
+      var gaps = [];
+      var stutters = 0;
+      for (var g = 1; g < frames.length; g++) {
+        var gap = frames[g] - frames[g - 1];
+        if (g === 1) continue;
+        gaps.push(gap);
+        if (gap > 32) stutters++;
+      }
+      var avg = 0;
+      for (var a = 0; a < gaps.length; a++) avg += gaps[a];
+      avg = gaps.length ? avg / gaps.length : 0;
+      var heap = (typeof performance !== "undefined" && performance.memory && performance.memory.usedJSHeapSize) || null;
+      var budget = 1024 * 1024 * 1024;
+      var layout = MzAi.touch.layout();
+      var incidents = [];
+      function incident(kind, message) {
+        incidents.push({
+          id: "phone-" + incidents.length,
+          kind: kind,
+          severity: "fail",
+          message: message,
+          mode: suite,
+          device: flag("profile", engine),
+          orientation: orientation,
+          engine: engine,
+          emulation: true,
+          seed: suite === "multiplayer" ? 2 : 1,
+          replay: null
+        });
+      }
+      layout.issues.forEach(function (msg) { incident("touch-layout", msg); });
+      if (keyboard) incident("touch-control", "a keyboard event arrived; this profile drives the on-screen controls");
+      if (MzAi.touch.events() < 1) incident("touch-control", "the on-screen controls received no input");
+      if (followN && follow / followN > 0.35) incident("touch-control", "the stick did not follow the AI pointer");
+      if (flag("quality", "") === "low" && !prof.low) incident("quality", "Low quality was not selected");
+      if (heap != null && heap > budget) incident("memory", "heap " + heap + " is over the 1 GB Low budget");
+      if (avg > 50) incident("stutter", "average frame " + avg.toFixed(1) + "ms");
+      if (frames.length < 8) incident("stutter", "only " + frames.length + " frames were drawn");
+      if (suite === "100-player" && drawn !== 100) incident("render", "rendered " + drawn + " of 100 players");
+      if (suite === "feel" && !feelReport) incident("feel", feelError || "feel report was not produced");
+      pageErrors.forEach(function (msg) { incident("js", msg); });
+      var storyResult = story ? story.result() : null;
+      if (storyResult && storyResult.incidents) {
+        storyResult.incidents.forEach(function (inc) {
+          if (inc.severity === "fail") incident(inc.kind || "story", inc.message || inc.kind || "playthrough incident");
+        });
+      }
+      window.__mzAiPhone = {
+        done: true,
+        emulation: true,
+        emulationNote: "Playwright device emulation, not a physical phone. A real iPhone spot check is still recommended.",
+        profile: flag("profile", ""),
+        suite: suite,
+        orientation: orientation,
+        viewport: { w: window.innerWidth, h: window.innerHeight },
+        dpr: window.devicePixelRatio || 1,
+        engine: engine,
+        quality: prof.low ? "low" : "normal",
+        input: "touch",
+        keyboard: keyboard,
+        fps: avg ? Math.round(1000 / avg) : 0,
+        avgMs: Math.round(avg * 10) / 10,
+        stutters: stutters,
+        frames: frames.length,
+        heap: heap,
+        heapBudget: budget,
+        memoryStatus: heap == null ? "not-exposed" : (heap > budget ? "fail" : "pass"),
+        layout: layout,
+        touchEvents: MzAi.touch.events(),
+        follow: followN ? follow / followN : 0,
+        feel: feelReport ? feelReport.summary : null,
+        crowd: drawn,
+        liveSocket: "not-opened",
+        story: storyResult ? { done: storyResult.done.length, left: storyResult.left, ok: storyResult.ok } : null,
+        incidents: incidents,
+        pageErrors: pageErrors.slice()
+      };
+    }
+
+    if (suite === "feel") {
+      fetch("tests/feel/targets.json").then(function (r) {
+        if (!r.ok) throw new Error("targets " + r.status);
+        return r.json();
+      }).then(function (targets) {
+        feelReport = MzAi.feel.run(targets);
+        requestAnimationFrame(tick);
+      }).catch(function (e) {
+        feelError = String(e && e.message || e);
+        requestAnimationFrame(tick);
+      });
+    } else {
+      requestAnimationFrame(tick);
+    }
+  }
+
   var mzai = flag("mzai", "1");
   el(formHtml({
     mode: mzai === "dogfight" ? "dogfight" : "race",
@@ -421,7 +611,9 @@
   }));
   bind();
 
-  if (mzai === "feel") {
+  if (mzai === "phone") {
+    runPhone();
+  } else if (mzai === "feel") {
     runFeel();
   } else if (mzai === "soak") {
     runSoak().catch(function (e) {
