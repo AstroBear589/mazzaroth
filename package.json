@@ -12,7 +12,7 @@
     "test:multi:clients": "playwright test tests/e2e/ai-multi.spec.js --reporter=line",
     "test:load": "node scripts/load-report.js && node --test tests/ai/load.test.js",
     "test:load:view": "playwright test tests/e2e/ai-load.spec.js --reporter=line",
-    "test:session10": "playwright test tests/e2e/session10.spec.js --reporter=line",
+    "test:match10": "playwright test tests/e2e/match10.spec.js --reporter=line",
     "test:all": "npm run check && npm test && npm run test:soak"
   },
   "devDependencies": {

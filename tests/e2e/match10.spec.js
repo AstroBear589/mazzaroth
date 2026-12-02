@@ -6,9 +6,10 @@ const path = require("path");
 const { freePort } = require("./free-port");
 const multi = require("../../mz-ai/multi.js");
 
-const OUT = path.join(__dirname, "../../qa/session10-reports");
+const OUT = path.join(__dirname, "../../qa/match10-reports");
 const ART = "/opt/cursor/artifacts";
-const DURATION = Number(process.env.SESSION10_MS || 30000);
+const DURATION = Number(process.env.MATCH10_MS || 180000);
+const GAME_SENDER_WHY = "The live sender is a closed-over Supabase Realtime channel. d2.setMode('online') builds that channel against the live project and only then broadcasts. The pose builder also reads the running avatar. A local stand-in would have to impersonate RealtimeClient before game.js loads and still clear the title and shard join. That is a second rig, not a clean hook. This match sends the same pose fields through the local room.";
 const PLAYERS = 10;
 const RENDERED = 4;
 const BOTS = PLAYERS - RENDERED;
@@ -41,8 +42,8 @@ function post(port, msg) {
   });
 }
 
-test("ten AI clients share one local session", async ({ browser }) => {
-  test.setTimeout(DURATION + 90000);
+test("ten players share one local match for three minutes", async ({ browser }) => {
+  test.setTimeout(DURATION + 120000);
   fs.mkdirSync(OUT, { recursive: true });
   fs.mkdirSync(ART, { recursive: true });
   const relayPort = await freePort();
@@ -71,7 +72,7 @@ test("ten AI clients share one local session", async ({ browser }) => {
       await page.evaluate(() => window.__mzAiMultiSend({ op: "join", name: window.__mzAiMulti.id }));
       await page.evaluate(() => window.__mzAiMultiSend({ op: "squad", code: "WING" }));
       await page.evaluate(() => {
-        const s = window.__mz10 = {
+        const s = window.__mzMatch = {
           latencies: [], received: 0, nan: 0, desync: 0, chats: 0, disconnects: 0, reconnects: 0,
           last: {}, lastAt: {}, gone: {}, roster: {}, stop: false, errors: 0, lastError: ""
         };
@@ -137,7 +138,7 @@ test("ten AI clients share one local session", async ({ browser }) => {
 
     async function shoot(label) {
       for (let i = 0; i < pages.length; i++) {
-        const file = "session10-view" + i + "-" + label + ".png";
+        const file = "match10-view" + i + "-" + label + ".png";
         await pages[i].page.screenshot({ path: path.join(ART, file) });
         fs.copyFileSync(path.join(ART, file), path.join(OUT, file));
       }
@@ -218,8 +219,8 @@ test("ten AI clients share one local session", async ({ browser }) => {
           const t0 = performance.now();
           await new Promise((resolve) => {
             function frame(now) {
-              if (window.__mz10 && window.__mz10.roster) {
-                const poses = Object.keys(window.__mz10.roster).map((key) => window.__mz10.roster[key]);
+              if (window.__mzMatch && window.__mzMatch.roster) {
+                const poses = Object.keys(window.__mzMatch.roster).map((key) => window.__mzMatch.roster[key]);
                 if (poses.length) window.__mzAiPaint(poses);
               }
               if (now - t0 < ms) requestAnimationFrame(frame);
@@ -237,19 +238,19 @@ test("ten AI clients share one local session", async ({ browser }) => {
     }
 
     for (let i = 0; i < pages.length; i++) {
-      await pages[i].page.evaluate(() => { window.__mz10.stop = true; });
+      await pages[i].page.evaluate(() => { window.__mzMatch.stop = true; });
     }
     const clip = await clipPromise;
     const clipBuf = Buffer.from(clip, "base64");
-    fs.writeFileSync(path.join(ART, "session10-observer.webm"), clipBuf);
-    fs.writeFileSync(path.join(OUT, "session10-observer.webm"), clipBuf);
+    fs.writeFileSync(path.join(ART, "match10-observer.webm"), clipBuf);
+    fs.writeFileSync(path.join(OUT, "match10-observer.webm"), clipBuf);
     expect(clipBuf.length).toBeGreaterThan(32);
     expect(clipBuf[0]).toBe(0x1a);
 
     const views = [];
     for (let i = 0; i < pages.length; i++) {
       const stats = await pages[i].page.evaluate(() => {
-        const s = window.__mz10;
+        const s = window.__mzMatch;
         s.stop = true;
         return {
           id: window.__mzAiMulti.id,
@@ -308,6 +309,7 @@ test("ten AI clients share one local session", async ({ browser }) => {
       tuningChanged: false,
       liveSocket: "not-opened",
       liveSlugs: "none",
+      gameSender: { used: false, why: GAME_SENDER_WHY },
       players: PLAYERS,
       agentCap: PLAYERS,
       durationMs: Date.now() - t0,
@@ -330,14 +332,16 @@ test("ten AI clients share one local session", async ({ browser }) => {
       perClient: perClient
     };
     report.ok = report.totals.drops === 0 && report.totals.desync === 0 && report.totals.nan === 0 && report.players === 10;
-    fs.writeFileSync(path.join(OUT, "session10.json"), JSON.stringify(report, null, 2));
-    fs.writeFileSync(path.join(ART, "session10-report.json"), JSON.stringify(report, null, 2));
+    fs.writeFileSync(path.join(OUT, "match10.json"), JSON.stringify(report, null, 2));
+    fs.writeFileSync(path.join(ART, "match10-report.json"), JSON.stringify(report, null, 2));
     expect(report.durationMs).toBeGreaterThanOrEqual(DURATION);
     expect(report.perClient.length).toBe(10);
     expect(report.totals.nan).toBe(0);
     expect(report.totals.desync).toBe(0);
     expect(report.totals.drops).toBe(0);
     expect(report.ok).toBe(true);
+    expect(report.gameSender.used).toBe(false);
+    expect(report.liveSocket).toBe("not-opened");
     expect(shotStart && shotMid && shotEnd).toBe(true);
   } finally {
     if (!relay.killed) relay.kill();
