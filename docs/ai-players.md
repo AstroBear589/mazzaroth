@@ -277,9 +277,15 @@ These are in the client and are not driven from this suite, because they are not
 
 Ring races and weapon ids are not in the online pose packet. The report marks them `not-in-mode` instead of inventing them. Split-screen has no chat, squad, or network sync, because both players are on one machine.
 
+Automated soak, multiplayer probes, and the default load ramp use at most 10 AI clients. Team formats that are defined as twelve pilots (two squads of six, three squads of four) stay at twelve, because that is the squad size. There is no shared-match run in this suite.
+
+The split-screen probe calls `d2.splitStart` and `d2.p2Input`. If split never starts, the probe reports `not-started`. Unchanged player-1 keys are not a pass in that case. A pose coordinate that is `null` is not a position.
+
 ### Load ramp
 
-`npm run test:load` ramps one local room through 10, 25, 50, and 100 clients. Four of them are rendered observers. The rest are headless and only exchange the pose packet. `npm run test:load:view` opens four browser views of a 25-player session, which is still inside one ledger.
+`npm run test:load` runs one local room of 10 clients. Four of them are rendered observers. The rest are headless and only exchange the pose packet. One client disconnects, and the report counts the disconnect messages the others receive. `npm run test:load:view` opens four browser views of that 10-player session.
+
+The 25, 50, and 100 rungs stay available behind `MZ_LOAD_EXTENDED=1`. They are off by default.
 
 The client's own gates, read from `game.js` and not changed here:
 

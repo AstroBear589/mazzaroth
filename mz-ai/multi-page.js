@@ -51,11 +51,14 @@
     ctx.fillText(id + "  " + poses.length + " peers", canvas.width / 2, 72);
     for (var i = 0; i < poses.length; i++) {
       var p = poses[i];
-      ctx.fillStyle = i % 4 === 0 ? "#8dffb0" : "#7fd8ff";
-      ctx.fillRect(48 + (i % 16) * 52, 120 + Math.floor(i / 16) * 36, 28, 16);
+      var px = p.p ? canvas.width / 2 + p.p[0] * 1.4 : 48 + (i % 16) * 52;
+      var py = p.p ? canvas.height / 2 + p.p[2] * 1.4 : 120 + Math.floor(i / 16) * 36;
+      ctx.fillStyle = p.k ? "#ff5a6a" : (i % 2 ? "#8dffb0" : "#7fd8ff");
+      ctx.fillRect(px, py, 10, 10);
       ctx.fillStyle = "#fff";
-      ctx.font = "10px system-ui, sans-serif";
-      ctx.fillText(p.n || "", 62 + (i % 16) * 52, 132 + Math.floor(i / 16) * 36);
+      ctx.font = "11px system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(p.n || "", px + 12, py + 10);
     }
   };
 })();
