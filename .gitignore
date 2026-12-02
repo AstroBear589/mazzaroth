@@ -4,6 +4,8 @@ qa/ai-reports/
 qa/feel-reports/
 qa/phone-*.json
 qa/platform-*.json
+qa/multi-reports/
+qa/load-reports/
 playwright-report/
 .ai-e2e-port
 test-results/

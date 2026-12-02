@@ -30,7 +30,7 @@ Then open one of these:
 
 Query names:
 
-- `mzai` — `race`, `dogfight`, `melee`, `wallet`, `soak`, `story`, `tournament`, `feel`, `phone`, `platform`, `pilot`, or `1` for the panel.
+- `mzai` — `race`, `dogfight`, `melee`, `wallet`, `soak`, `story`, `tournament`, `feel`, `phone`, `platform`, `multi`, `pilot`, or `1` for the panel.
 - `vs` — `ai` (everyone is CPU) or `cpu` (slot 0 is you).
 - `diff` — `easy`, `normal`, `hard`, `legendary`.
 - `bots` — AI ships. Capped at 4 on a machine with few cores or `deviceMemory <= 4`, otherwise 8.
@@ -282,13 +282,56 @@ This is emulation, and the gamepads and the xApp SDK are virtual. They are not a
 
 The multiplayer row is the local AI dogfight. It does not open the live Supabase socket. The 100-player row draws 100 markers and moves them from that platform's input. It does not raise the game's shard cap. WebKit does not expose `performance.memory`, so an iPhone row says `memoryStatus: "not-exposed"` unless a heap was actually readable. A measured iPhone heap over 1 GB fails.
 
+## Multiplayer
+
+This client already has three multiplayer modes. The harness plays those. It does not add a fourth.
+
+- **Online.** `d2.setMode("online")`. Poses, chat, squads, voice, pets, and respawn go through the game's realtime client.
+- **Split-screen.** `d2.setMode("split")`. A second body, a second camera, and a second HUD share one machine. Player 2 uses a second controller or a second keyboard.
+- **Co-op.** A nearby room whose kind is `coop` (`nearBegin`, `nearJoin`). Battle is the versus kind of that same room, not another mode.
+
+The game's online mode dials its Supabase project. The local room does not open that socket and does not write a presence there. `npm run test:multi` runs two AI clients in one process on a local room. They exchange the pose packet the game already sends: position, facing, ship or foot, health, the ko flag, and the pet id and level when a pet is out. `npm run test:multi:clients` opens two browser contexts against that same local room. The browser probe then opens `index.html` with Supabase, CoinGecko, and XRPL calls stubbed, so those hosts are not contacted. It calls `d2.splitStart` and `d2.p2Input` and checks that player 1's keys, steer, and position do not take player 2's input.
+
+That probe does not play a full online match through `game.js`. Covering the real multiplayer end to end would boot two clients past the title, stub the Supabase channel with a local stand-in, and drive join, pose, chat, squad, and disconnect through `d2.setMode("online")` and the game's own sender, then step a live split-screen match after `splitStart`. This suite does not do that.
+
+A failure uses the same bug report as a single-player soak. Each incident has the mode, a device profile (the iPhone 11 Low budget), repro steps, a replay, and, from the browser run, a clip. G. Beezy fixes the game. B. Heezy reads `qa/multi-reports/multi-report.json` and triages the incidents.
+
+```
+npm run test:multi
+npm run test:multi:clients
+```
+
+`test:multi` exits non-zero when a real incident is filed. `play()` watches a normal pose step, and a desync or a NaN pose from that watch fails the run. One scripted desync is stored under `pipelineSample` so the report shape is visible. That sample is not a live bug. A client that never pulls cannot grow its inbox past 256 messages.
+
+These are in the client and are not driven from this suite, because they are not room functions and the Web3 screens stay untouched:
+
+- The phone menu.
+- The practice DEX.
+- The live wallet connect button. The room can show a TestXRP chip. The harness runs the in-memory Testnet payment and swap instead, and it does not broadcast.
+
+Ring races and weapon ids are not in the online pose packet. The report marks them `not-in-mode` instead of inventing them. Split-screen has no chat, squad, or network sync, because both players are on one machine.
+
+### Load ramp
+
+`npm run test:load` ramps one local room through 10, 25, 50, and 100 clients. Four of them are rendered observers. The rest are headless and only exchange the pose packet. `npm run test:load:view` opens four browser views of a 25-player session, which is still inside one ledger.
+
+The client's own gates, read from `game.js` and not changed here:
+
+- One ledger shard holds 30 players (`pe`). A full shard is left and the next of 200 shards (`Ke`) is opened. Different shards do not share poses.
+- A nearby co-op room holds 4.
+- The realtime client is created with `eventsPerSecond` 30. A moving client sends a pose about every 45 ms, which is under that send cap.
+
+The local room can carry the fan-out. That does not mean one game session can. Fifty players are two shards. One hundred are four. A nearby room is full before the first rung. One shared session of 100 would need the 30-player gate raised and a fan-out this client does not have. This suite does not build that.
+
+B. Heezy reads `qa/load-reports/load-report.json`. A dropped pose or a desync is an incident in the same bug report. Crossing the ledger cap is a finding in `gameSession`, not a retune.
+
 ## Roadmap
 
 Not in this phase, because each one needs its own sense of the world and the world still has a single avatar:
 
 - Swimming, deep diving, and swim races (foot and water state, one body).
 - Hoverboard races (the board step is separate from the ship step, and it is still one rider).
-- Tournaments and online 1v1 (the room flow is for two people, not local craft).
+- A second, network-backed split-screen. The 2P match in this client is local.
 - Battle royale.
 - Melee 1v1 against guardians (the fight state is one bear).
 - Live testnet broadcast of the bot payment and swap, using `guardedClientFactory` and faucet-funded AI seeds. The guard is already the gate. This demo ledger does not submit.
