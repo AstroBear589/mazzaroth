@@ -62,7 +62,7 @@
     }
     ctx.stroke();
 
-    var rings = world.rings || [];
+    var rings = world.lod ? (world.rings || []).slice(0, 4) : (world.rings || []);
     for (var r = 0; r < rings.length; r++) {
       var pts = ringPoints(rings[r]);
       ctx.beginPath();
@@ -96,7 +96,7 @@
       var craft = crafts[c];
       var cp = project(cam, craft.pos, w, h);
       if (!cp) continue;
-      var size = Math.max(6, Math.min(22, 900 / cp.z));
+      var size = Math.max(world.lod ? 4 : 6, Math.min(world.lod ? 14 : 22, 900 / cp.z));
       ctx.save();
       ctx.translate(cp.x, cp.y);
       ctx.fillStyle = craft.alive === false ? "#666" : (craft.color || "#7fd8ff");
@@ -107,9 +107,33 @@
       ctx.lineTo(-size * 0.7, size * 0.8);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.fillText(craft.id + (craft.done ? " ✓" : ""), 0, -size - 6);
+      if (craft.teamColor) {
+        ctx.strokeStyle = craft.teamColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, size + 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (craft.loadout && craft.loadout.weaponSkin) {
+        ctx.fillStyle = craft.loadout.weaponSkin.hex;
+        ctx.fillRect(size * 0.2, -2, 6, 3);
+      }
+      if (!(world.lod && c > 4)) {
+        ctx.fillStyle = "#fff";
+        ctx.fillText(craft.id + (craft.done ? " ok" : ""), 0, -size - 6);
+      }
       ctx.restore();
+    }
+    var roster = world.loadouts || [];
+    if (roster.length) {
+      ctx.textAlign = "left";
+      ctx.font = "10px system-ui, sans-serif";
+      for (var li = 0; li < roster.length && li < 12; li++) {
+        ctx.fillStyle = roster[li].color || "#fff";
+        ctx.fillRect(w - 168, 44 + li * 14, 8, 8);
+        ctx.fillStyle = "rgba(255,255,255,.88)";
+        ctx.fillText(String(roster[li].short || "").slice(0, 28), w - 156, 52 + li * 14);
+      }
     }
 
     ctx.fillStyle = "rgba(8,6,20,0.72)";

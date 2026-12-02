@@ -13,6 +13,10 @@
     '<a href="ai-match.html?mzai=race&vs=cpu&diff=normal&bots=3">You vs CPU race</a>' +
     '<a href="ai-match.html?mzai=race&vs=ai&diff=hard&bots=4&record=1">Record AI vs AI race</a>' +
     '<a href="ai-match.html?mzai=dogfight&vs=ai&diff=legendary&bots=4&record=1">AI dogfight</a>' +
+    '<a href="ai-match.html?mzai=melee&vs=cpu&diff=hard&bots=1&guardian=1">Foot fight vs guardian</a>' +
+    '<a href="ai-match.html?mzai=dogfight&format=teams2&diff=normal">2 teams of 6</a>' +
+    '<a href="ai-match.html?mzai=tournament&players=8&kind=single">AI bracket</a>' +
+    '<a href="ai-match.html?mzai=story">Story playthrough</a>' +
     '<a href="ai-match.html?mzai=wallet">Testnet wallet demo</a>' +
     '<button type="button" id="mz-ai-pilot">Pilot Ursa One</button>' +
     '<p id="mz-ai-status"></p>';

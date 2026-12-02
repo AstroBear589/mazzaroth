@@ -38,6 +38,9 @@ test("soak runs AI matches, blocks mainnet, and writes a playable clip", async (
   expect(result.summary.wallet.label).toBe("TESTNET");
   expect(result.summary.wallet.networkId).toBe(1);
   expect(result.clipBytes).toBeGreaterThan(1500);
+  expect(result.summary.fps12.samples).toBeGreaterThan(20);
+  expect(result.summary.fps12.fps).toBeGreaterThan(8);
+  fs.writeFileSync(path.join(OUT, "fps12.json"), JSON.stringify(result.summary.fps12, null, 2));
   const buf = writeClip("race-clip.webm", result.clip);
   expect(looksPlayable(buf)).toBe(true);
   await page.screenshot({ path: path.join(OUT, "race-spectator.png") });
@@ -62,6 +65,24 @@ test("a fault during a recorded match writes a bug report and a clip", async ({ 
   expect(result.clipBytes).toBeGreaterThan(800);
   const buf = writeClip("fault-clip.webm", result.clip);
   expect(looksPlayable(buf)).toBe(true);
+});
+
+test("one story recording can find Yanuwn while the lock is open", async ({ page }) => {
+  fs.mkdirSync(OUT, { recursive: true });
+  await page.goto("/ai-match.html?mzai=story&record=1&seed=7");
+  await page.waitForFunction(() => window.__mzAiStory, null, { timeout: 120000 });
+  const story = await page.evaluate(() => window.__mzAiStory);
+  expect(story.metBearable).toBe(true);
+  if (story.yanuwnLocked) {
+    expect(story.metYanuwn).toBe(false);
+    return;
+  }
+  expect(story.metYanuwn).toBe(true);
+  await page.waitForFunction(() => window.__mzAiYanuwnOnce && window.__mzAiYanuwnOnce.clip, null, { timeout: 30000 });
+  const once = await page.evaluate(() => window.__mzAiYanuwnOnce);
+  const buf = writeClip("yanuwn-once.webm", once.clip);
+  expect(looksPlayable(buf)).toBe(true);
+  fs.writeFileSync(path.join(OUT, "yanuwn-story.json"), JSON.stringify(story, null, 2));
 });
 
 test("the dev flag draws a testnet panel and does not throw from the boot script", async ({ page }) => {

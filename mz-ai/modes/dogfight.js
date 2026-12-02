@@ -4,6 +4,7 @@
 (function (root) {
   "use strict";
   var Phys = (typeof require === "function" && typeof module === "object") ? require("../physics.js") : root.MzAi.physics;
+  var Teams = (typeof require === "function" && typeof module === "object") ? require("../teams.js") : root.MzAi.teams;
   var Vec = (typeof require === "function" && typeof module === "object") ? require("../vec.js") : root.MzAi.vec;
 
   var COLORS = ["#7fd8ff", "#F5B800", "#ff7a8a", "#8dffb0", "#d2a6ff", "#ffb07a", "#9ad0ff", "#ffe08a"];
@@ -13,7 +14,7 @@
     var n = opts.n || 4;
     var names = opts.names || [];
     var crafts = [];
-    var radius = 220;
+    var radius = 160 + n * 16;
     for (var i = 0; i < n; i++) {
       var ang = (i / n) * Math.PI * 2;
       var pos = { x: Math.cos(ang) * radius, y: 90, z: Math.sin(ang) * radius };
@@ -30,7 +31,7 @@
       }));
     }
     var shots = [];
-    var stats = { fired: 0, hits: 0, damage: 0 };
+    var stats = { fired: 0, hits: 0, damage: 0, friendlySkipped: 0, kills: {}, teams: {} };
     return {
       id: "dogfight",
       rings: [],
@@ -38,15 +39,13 @@
       shots: shots,
       stats: stats,
       floorY: 9,
+      friendlyFire: false,
+      format: "ffa",
       sense: function (craft) {
-        var enemy = null;
-        var best = 1e12;
-        for (var k = 0; k < crafts.length; k++) {
-          var o = crafts[k];
-          if (o === craft || !o.alive) continue;
-          var d = Vec.dist(craft.pos, o.pos);
-          if (d < best) { best = d; enemy = o; }
-        }
+        var home = Teams.regroupPoint(craft, crafts);
+        if (home) return { mode: "dogfight", waypoint: home, enemyPos: null, enemyVel: null, enemyDist: 0, neighbor: null };
+        var enemy = Teams.pickTarget(craft, crafts);
+        var best = enemy ? Vec.dist(craft.pos, enemy.pos) : 1e12;
         var neighbor = null;
         var nd = 48;
         for (var j = 0; j < crafts.length; j++) {
@@ -75,7 +74,8 @@
             pos: Vec.add(c.pos, Vec.scale(nose, 14)),
             vel: Vec.add(Vec.scale(nose, 980), Vec.scale(c.vel, 0.35)),
             from: c.index,
-            life: 1.8
+            team: c.team || "",
+            life: 1.6
           });
           c.cool = 0.22;
           stats.fired++;
@@ -88,14 +88,20 @@
           if (shot.life > 0) {
             for (var k = 0; k < crafts.length; k++) {
               var target = crafts[k];
-              if (!target.alive || target.index === shot.from) continue;
-              if (Vec.dist(shot.pos, target.pos) < 16) {
+              var attacker = crafts[shot.from];
+              if (!Teams.canHit(attacker, target, this.friendlyFire)) {
+                if (target.alive && Teams.same(attacker, target)) stats.friendlySkipped++;
+                continue;
+              }
+              if (Vec.dist(shot.pos, target.pos) < (this.lodRange || 16)) {
                 target.hp -= 14;
                 stats.hits++;
                 stats.damage += 14;
                 if (target.hp <= 0) {
                   target.hp = 0;
                   target.alive = false;
+                  stats.kills[attacker.id] = (stats.kills[attacker.id] || 0) + 1;
+                  if (attacker.team) stats.teams[attacker.team] = (stats.teams[attacker.team] || 0) + 1;
                 }
                 hit = true;
                 break;
@@ -106,6 +112,7 @@
         }
       },
       over: function () {
+        if (this.format === "teams2" || this.format === "teams3") return Teams.aliveTeams(crafts) <= 1;
         var alive = 0;
         for (var i = 0; i < crafts.length; i++) if (crafts[i].alive) alive++;
         return alive <= 1;

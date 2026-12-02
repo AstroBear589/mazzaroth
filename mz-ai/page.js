@@ -56,9 +56,10 @@
     function val(id) { var n = document.getElementById(id); return n ? n.value : ""; }
     return {
       mode: val("ai-mode") || "race",
+      format: val("ai-format") || "ffa",
       vs: val("ai-vs") || "ai",
       difficulty: val("ai-diff") || "normal",
-      bots: Math.max(2, Math.min(prof.maxBots, parseInt(val("ai-bots"), 10) || 4)),
+      bots: Math.max(2, Math.min(12, parseInt(val("ai-bots"), 10) || 4)),
       seed: parseInt(val("ai-seed"), 10) || (Math.floor(Math.random() * 1e9) >>> 0),
       record: document.getElementById("ai-rec") ? document.getElementById("ai-rec").checked : false
     };
@@ -71,10 +72,11 @@
     }).join("");
     return '<h1>AI match</h1>' +
       '<p class="tag">TESTNET</p>' +
-      '<label>Mode <select id="ai-mode"><option value="race"' + (preset.mode !== "dogfight" ? " selected" : "") + '>Ring race</option><option value="dogfight"' + (preset.mode === "dogfight" ? " selected" : "") + '>Space dogfight</option></select></label>' +
+      '<label>Mode <select id="ai-mode"><option value="race">Ring race</option><option value="dogfight">Space dogfight</option><option value="melee">On-foot fight</option></select></label>' +
+      '<label>Field <select id="ai-format"><option value="ffa">Free-for-all</option><option value="teams2">2 teams of 6</option><option value="teams3">3 teams of 4</option></select></label>' +
       '<label>Who <select id="ai-vs"><option value="ai"' + (preset.vs !== "cpu" ? " selected" : "") + '>AI vs AI</option><option value="cpu"' + (preset.vs === "cpu" ? " selected" : "") + '>You vs CPU</option></select></label>' +
       '<label>Difficulty <select id="ai-diff">' + diffs + '</select></label>' +
-      '<label>AI pilots <input id="ai-bots" type="number" min="2" max="' + prof.maxBots + '" value="' + (preset.bots || 4) + '"></label>' +
+      '<label>Players <input id="ai-bots" type="number" min="2" max="12" value="' + (preset.bots || 4) + '"></label>' +
       '<label>Seed <input id="ai-seed" type="number" value="' + (preset.seed || 1) + '"></label>' +
       '<label class="check"><input id="ai-rec" type="checkbox"' + (preset.record ? " checked" : "") + '> Record</label>' +
       '<button type="button" id="ai-go">Start</button>' +
@@ -102,10 +104,14 @@
     var human = opts.vs === "cpu";
     var match = MzAi.match.createMatch({
       mode: opts.mode,
+      format: opts.format || "ffa",
       seed: opts.seed,
       difficulty: opts.difficulty,
-      bots: Math.min(prof.maxBots, opts.bots),
+      bots: Math.min(12, opts.bots || 4),
+      players: opts.players,
       human: human,
+      guardian: !!opts.guardian,
+      friendlyFire: !!opts.friendlyFire,
       mix: !!opts.mix,
       fault: opts.fault || null,
       maxTime: opts.maxTime || 120
@@ -265,6 +271,25 @@
     pageErrors.forEach(function (msg) {
       incidents.push({ kind: "js-error", severity: "fail", message: msg, mode: "page", seed: base, difficulty: "normal", timestamp: new Date().toISOString(), replay: [] });
     });
+    var fpsFrames = [];
+    var fpsLast = performance.now();
+    var fpsMatch = MzAi.match.createMatch({ mode: "dogfight", players: 12, seed: base + 5, difficulty: "normal", maxTime: 4 });
+    await new Promise(function (resolve) {
+      function tick(now) {
+        var dt = Math.min(0.05, (now - fpsLast) / 1000 || 0.016);
+        fpsLast = now;
+        fpsFrames.push(dt * 1000);
+        if (fpsMatch.harness) fpsMatch.harness.noteFrame(dt * 1000);
+        fpsMatch.step(dt, null);
+        MzAi.view.draw(ctx, fpsMatch.viewState(), fpsMatch.spectator(), canvas.width, canvas.height);
+        if (fpsMatch.t < 3.5 && fpsFrames.length < 240) requestAnimationFrame(tick);
+        else resolve();
+      }
+      requestAnimationFrame(tick);
+    });
+    var fpsSum = 0;
+    for (var fi = 0; fi < fpsFrames.length; fi++) fpsSum += fpsFrames[fi];
+    var fpsAvg = fpsSum / (fpsFrames.length || 1);
     var fails = incidents.filter(function (x) { return !x.severity || x.severity === "fail"; });
     window.__mzAiSoakResult = {
       ok: fails.length === 0,
@@ -276,11 +301,53 @@
       summary: {
         wallet: walletReport ? { label: walletReport.label, endpoint: walletReport.endpoint, networkId: walletReport.networkId, payment: walletReport.payment, swap: walletReport.swap } : null,
         matches: summaries,
-        incidents: incidents
+        incidents: incidents,
+        fps12: { samples: fpsFrames.length, avgMs: +fpsAvg.toFixed(2), fps: +(1000 / fpsAvg).toFixed(1), lowProfile: !!prof.low, brainHz: prof.brainHz }
       }
     };
     log("soak " + (window.__mzAiSoakResult.ok ? "ok" : "FAILED") + "\n" + summaries.map(function (s) { return s.mode + " " + s.winner; }).join("\n"));
   }
+
+  function runStory() {
+    var pt = MzAi.playthrough.create({ seed: parseInt(flag("seed", "7"), 10) || 7, scale: 0.05, difficulty: "hard" });
+    var res = pt.run(240);
+    window.__mzAiStory = {
+      done: res.done, metBearable: res.metBearable, metYanuwn: res.metYanuwn,
+      yanuwnLocked: res.yanuwnLocked, loadout: res.loadout, left: res.left, ok: res.ok
+    };
+    log(JSON.stringify(window.__mzAiStory, null, 2));
+    if (!res.metYanuwn || flag("record", "") !== "1") return;
+    var trail = res.trail || [];
+    if (trail.length < 2) return;
+    MzAi.record.start(canvas, prof).then(function (rec) {
+      var i = 0;
+      var cam = null;
+      function frame() {
+        var p = trail[Math.min(trail.length - 1, i)];
+        var craft = pt.craft;
+        craft.pos = p;
+        cam = MzAi.view.smoothCam(cam, { eye: { x: p.x - 40, y: p.y + 30, z: p.z + 50 }, look: p, fov: Math.PI / 3 });
+        MzAi.view.draw(ctx, {
+          mode: "story", difficulty: "hard", seed: 7, banner: "TESTNET",
+          crafts: [craft], loadouts: [craft.loadout], shots: [], rings: [], finished: i > trail.length - 2
+        }, cam, canvas.width, canvas.height);
+        ctx.fillStyle = "#F5B800";
+        ctx.font = "700 14px system-ui, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("ONE YANUWN RECORDING", 12, 28);
+        i += Math.max(1, Math.floor(trail.length / 180));
+        if (i < trail.length + 20) requestAnimationFrame(frame);
+        else rec.stop().then(function (blob) {
+          return MzAi.record.blobToBase64(blob);
+        }).then(function (b64) {
+          var note = pt.finishRecording("yanuwn-once");
+          window.__mzAiYanuwnOnce = { found: true, bytes: blobSize(b64), clip: b64, lock: note };
+        });
+      }
+      requestAnimationFrame(frame);
+    }).catch(function (e) { log(String(e.message || e)); });
+  }
+  function blobSize(b64) { return Math.floor((b64.length * 3) / 4); }
 
   var mzai = flag("mzai", "1");
   el(formHtml({
@@ -300,9 +367,25 @@
     });
   } else if (mzai === "wallet") {
     try { runWallet(); } catch (e) {}
-  } else if (mzai === "race" || mzai === "dogfight") {
+  } else if (mzai === "story") {
+    runStory();
+  } else if (mzai === "tournament") {
+    var table = MzAi.tournament.create({
+      seed: parseInt(flag("seed", "3"), 10) || 3,
+      players: Math.max(2, Math.min(12, parseInt(flag("players", "4"), 10) || 4)),
+      kind: flag("kind", "single"),
+      mode: flag("mode", "dogfight"),
+      difficulty: flag("diff", "hard"),
+      maxTime: 8
+    });
+    log(JSON.stringify(table, null, 2));
+    window.__mzAiBracket = table;
+  } else if (mzai === "race" || mzai === "dogfight" || mzai === "melee") {
     var auto = readForm();
     auto.mode = mzai;
+    auto.format = flag("format", "ffa");
+    if (auto.format !== "ffa") auto.bots = 12;
+    auto.guardian = flag("guardian", "") === "1";
     auto.record = flag("record", "") === "1";
     auto.mix = flag("mix", "") === "1";
     startMatch(auto);

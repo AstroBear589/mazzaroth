@@ -21,7 +21,8 @@
       bits: low ? 700000 : 1400000,
       w: low ? 854 : 960,
       h: low ? 480 : 540,
-      maxBots: low ? 4 : 8
+      maxBots: 12,
+      brainHz: low ? 8 : 12
     };
   }
 

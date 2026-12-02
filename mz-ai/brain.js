@@ -49,7 +49,7 @@
     var input = Phys.blankInput();
     if (!ctx.self || ctx.self.alive === false) return input;
     var aim = ctx.waypoint;
-    if (ctx.mode === "dogfight" && ctx.enemyPos) {
+    if ((ctx.mode === "dogfight" || ctx.mode === "melee") && ctx.enemyPos) {
       var lead = 0.04 + pilot.lookahead * 0.12;
       aim = {
         x: ctx.enemyPos.x + (ctx.enemyVel ? ctx.enemyVel.x : 0) * lead,
@@ -91,12 +91,22 @@
       input.forward = 1;
       input.boost = absYaw < 0.32 && Math.abs(steer.pitchErr) < 0.28 && rng() < (0.25 + pilot.decision * 0.75) ? 1 : 0;
     }
-    if (ctx.mode === "dogfight" && ctx.enemyPos) {
+    if ((ctx.mode === "dogfight" || ctx.mode === "melee") && ctx.enemyPos) {
       var to = Vec.normalize(Vec.sub(noisy, ctx.self.pos));
       var nose = Phys.forward(ctx.self.yaw, ctx.self.pitch);
       var ang = Math.acos(Util.clamp(Vec.dot(nose, to), -1, 1));
       var gate = 0.22 + pilot.aimError * 0.5;
-      input.fire = ang < gate && rng() < (0.35 + pilot.decision * 0.65) ? 1 : 0;
+      var shooting = ang < gate && rng() < (0.35 + pilot.decision * 0.65);
+      input.fire = shooting ? 1 : 0;
+      if (ctx.mode === "melee") {
+        input.attack = shooting ? 1 : 0;
+        var style = ctx.self.loadout && ctx.self.loadout.style;
+        input.kick = style && style.role === "combo" && shooting ? 1 : 0;
+        input.grab = style && style.role === "close" && ctx.enemyDist < 3 ? 1 : 0;
+        input.block = ctx.enemyDist > 0 && ctx.enemyDist < 3.2 && rng() < pilot.decision ? 1 : 0;
+        input.roll = ctx.enemyDist > 0 && ctx.enemyDist < 2.4 && rng() < pilot.decision * 0.35 ? 1 : 0;
+        if (input.block) input.attack = 0;
+      }
       if (ctx.enemyDist > 0 && ctx.enemyDist < 36 && pilot.decision > 0.85) input.boost = 0;
     }
     if (ctx.neighbor) {
@@ -142,7 +152,12 @@
     if (input.pitchDown || input.stickPitch > 0.22) codes.push("ArrowDown");
     if (input.boost) codes.push("ShiftLeft");
     if (input.brake) codes.push("KeyX");
-    if (input.fire) codes.push("KeyF");
+    if (input.fire || input.attack) codes.push("KeyF");
+    if (input.kick) codes.push("KeyR");
+    if (input.grab) codes.push("KeyT");
+    if (input.block) codes.push("KeyG");
+    if (input.power) codes.push("KeyQ");
+    if (input.act) codes.push("KeyE");
     return codes;
   }
 

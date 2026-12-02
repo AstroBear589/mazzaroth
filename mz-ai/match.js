@@ -9,10 +9,14 @@
   var Harness = (typeof require === "function" && typeof module === "object") ? require("./harness.js") : root.MzAi.harness;
   var Race = (typeof require === "function" && typeof module === "object") ? require("./modes/race.js") : root.MzAi.race;
   var Dog = (typeof require === "function" && typeof module === "object") ? require("./modes/dogfight.js") : root.MzAi.dogfight;
+  var Melee = (typeof require === "function" && typeof module === "object") ? require("./modes/melee.js") : root.MzAi.melee;
+  var Teams = (typeof require === "function" && typeof module === "object") ? require("./teams.js") : root.MzAi.teams;
+  var Loads = (typeof require === "function" && typeof module === "object") ? require("./loadouts.js") : root.MzAi.loadouts;
 
-  var AI_NAMES = ["Ursa Two", "Vega", "Rigel", "Altair", "Deneb", "Sirius", "Canopus", "Arcturus"];
+  var AI_NAMES = ["Ursa Two", "Vega", "Rigel", "Altair", "Deneb", "Sirius", "Canopus", "Arcturus", "Pollux", "Castor", "Spica", "Antares"];
 
-  function namesFor(n, human) {
+  function namesFor(n, human, given) {
+    if (given && given.length >= n) return given.slice(0, n);
     var out = [];
     var ai = 0;
     for (var i = 0; i < n; i++) {
@@ -20,6 +24,17 @@
       else out.push(AI_NAMES[ai++] || ("Pilot " + (i + 1)));
     }
     return out;
+  }
+
+  function rosterCount(opts) {
+    var format = opts.format || "ffa";
+    if (format === "teams2" || format === "teams3") return 12;
+    var n = opts.players || opts.bots || 4;
+    n = Math.max(opts.human ? 2 : 2, Math.min(12, n | 0));
+    if (opts.human && !opts.players) {
+      n = Math.max(2, Math.min(12, (opts.bots || 3) + 1));
+    }
+    return n;
   }
 
   function pilotFor(i, opts) {
@@ -30,22 +45,35 @@
 
   function createMatch(opts) {
     opts = opts || {};
-    var modeId = opts.mode === "dogfight" ? "dogfight" : "race";
+    var modeId = opts.mode === "dogfight" || opts.mode === "melee" ? opts.mode : "race";
     var human = !!opts.human;
-    var bots = Math.max(human ? 1 : 2, Math.min(8, opts.bots || 4));
-    var n = human ? bots + 1 : bots;
-    if (n > 8) n = 8;
+    var format = opts.format || "ffa";
+    var n = rosterCount(opts);
     var seed = opts.seed == null ? 1 : opts.seed | 0;
     var rng = Util.mulberry32(seed);
-    var names = namesFor(n, human);
-    var mode = (modeId === "dogfight" ? Dog : Race).create({
+    var names = namesFor(n, human, opts.names);
+    var factory = modeId === "melee" ? Melee : (modeId === "dogfight" ? Dog : Race);
+    var mode = factory.create({
       seed: seed,
       n: n,
       names: names,
       human: human,
       humanSlot: 0,
-      rings: opts.rings || 10
+      rings: opts.rings || (n > 8 ? 6 : 10),
+      guardian: !!opts.guardian
     });
+    var seats = Teams.assign(n, format);
+    var looks = Loads.deal(n, seed);
+    mode.format = format;
+    mode.friendlyFire = !!opts.friendlyFire;
+    for (var s = 0; s < n; s++) {
+      mode.crafts[s].team = seats[s].id;
+      mode.crafts[s].teamName = seats[s].name;
+      mode.crafts[s].teamColor = seats[s].color;
+      mode.crafts[s].loadout = looks[s];
+      mode.crafts[s].color = looks[s].color;
+    }
+    void rng;
     var brains = [];
     var diffs = [];
     for (var i = 0; i < n; i++) {
@@ -78,19 +106,23 @@
         this.tick++;
         mode.t = this.t;
         var inputs = [];
+        var crowd = mode.crafts.length >= 12 ? 0.12 : (mode.crafts.length >= 8 ? 0.08 : 0);
+        var move = mode.mover === "foot" ? Phys.integrateFoot : Phys.integrateShip;
         for (var i = 0; i < mode.crafts.length; i++) {
           var c = mode.crafts[i];
           var input;
           if (c.human) input = humanInput || Phys.blankInput();
           else if (!c.alive) input = Phys.blankInput();
+          else if (crowd && brains[i]._held && this.t < brains[i]._next) input = brains[i]._held;
           else {
             var sensed = mode.sense(c, diffs[i]);
             sensed.now = this.t;
             sensed.self = c;
             input = brains[i].decide(sensed);
+            if (crowd) { brains[i]._held = input; brains[i]._next = this.t + crowd; }
           }
           inputs.push(input);
-          if (c.alive && !c.done) Phys.integrateShip(c, input, dt, { floorY: mode.floorY });
+          if (c.alive && !c.done) move(c, input, dt, { floorY: mode.floorY });
         }
         mode.after(dt, inputs);
         if (opts.fault && !this.faulted && this.t > 1.2) {
@@ -141,7 +173,9 @@
               alive: c.alive,
               ring: c.ring,
               done: c.done,
-              place: c.place
+              place: c.place,
+              team: c.team || "",
+              look: c.loadout ? c.loadout.short : ""
             };
           })
         };
@@ -158,7 +192,10 @@
           shots: mode.shots,
           crafts: mode.crafts,
           leader: lead,
-          finished: this.finished
+          finished: this.finished,
+          format: format,
+          lod: n >= 10,
+          loadouts: looks
         };
       },
       spectator: function () {
@@ -197,7 +234,10 @@
           t: this.t,
           winner: lead ? lead.id : "",
           finished: this.finished,
+          format: format,
+          players: n,
           stats: mode.stats || null,
+          loadouts: looks.map(function (L) { return L.short; }),
           places: mode.crafts.map(function (c) { return { id: c.id, ring: c.ring, done: c.done, place: c.place, hp: Math.round(c.hp), alive: c.alive }; }),
           incidents: harness ? harness.incidents() : []
         };

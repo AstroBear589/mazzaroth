@@ -27,6 +27,7 @@
     return {
       forward: 0, back: 0, left: 0, right: 0,
       pitchUp: 0, pitchDown: 0, boost: 0, brake: 0, fire: 0,
+      attack: 0, kick: 0, block: 0, roll: 0, grab: 0, power: 0, act: 0,
       stickYaw: 0, stickPitch: 0
     };
   }
@@ -175,10 +176,65 @@
     return y;
   }
 
+  /* On-foot step. Walk 6 and sprint 10.5 match the bear locomotion speeds in the game.
+     Attack, kick, block and roll are buttons. They do not set position. Roll is a short burst. */
+  var WALK = 6;
+  var SPRINT = 10.5;
+  function integrateFoot(craft, input, dt, world) {
+    input = input || blankInput();
+    world = world || {};
+    if (!(dt > 0) || !isFinite(dt)) dt = 0;
+    dt = Math.min(dt, 0.05);
+    if (!Vec.finite(craft.pos) || !Vec.finite(craft.vel)) {
+      craft.nanRecoveries++;
+      craft.pos = Vec.copy(craft.lastGood.pos);
+      craft.vel = { x: 0, y: 0, z: 0 };
+    }
+    var yaw = craft.yaw || 0;
+    var stick = Math.hypot(+input.stickYaw || 0, +input.stickPitch || 0);
+    var turn = 0;
+    if (stick > 0.05) turn = Math.max(-1, Math.min(1, +input.stickYaw || 0));
+    else turn = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    yaw -= turn * 2.4 * dt;
+    if (yaw > Math.PI) yaw -= Math.PI * 2;
+    else if (yaw < -Math.PI) yaw += Math.PI * 2;
+    craft.yaw = yaw;
+    craft.pitch = 0;
+    var forward = bit(input.forward) - (bit(input.back) ? 0.6 : 0);
+    if (bit(input.brake)) forward = -0.4;
+    var sprint = bit(input.boost) && forward > 0;
+    var speed = forward > 0 ? (sprint ? SPRINT : WALK * forward) : (forward < 0 ? WALK * 0.7 : 0);
+    var nose = { x: -Math.sin(yaw), y: 0, z: -Math.cos(yaw) };
+    if (bit(input.roll) && !(craft.rollCd > 0)) {
+      craft.rollCd = 0.7;
+      craft.iframe = 0.28;
+      speed = 16;
+    }
+    if (craft.rollCd > 0) craft.rollCd -= dt;
+    if (craft.iframe > 0) craft.iframe -= dt;
+    craft.vel = Vec.scale(nose, Math.max(0, speed));
+    craft.pos = Vec.add(craft.pos, Vec.scale(craft.vel, dt));
+    var floorY = world.floorY == null ? 0 : world.floorY;
+    if (craft.pos.y < floorY) {
+      craft.pos.y = floorY;
+      if (craft.vel.y < 0) craft.vel.y = 0;
+    }
+    if (!Vec.finite(craft.pos)) {
+      craft.nanRecoveries++;
+      craft.pos = Vec.copy(craft.lastGood.pos);
+      craft.vel = { x: 0, y: 0, z: 0 };
+    }
+    if (Vec.finite(craft.pos)) {
+      craft.lastGood.pos = Vec.copy(craft.pos);
+      craft.lastGood.vel = Vec.copy(craft.vel);
+    }
+    return speed;
+  }
+
   var api = {
     DV: DV, CRUISE: CRUISE, BOOST: BOOST, CAP: CAP, WORLD_R: WORLD_R,
-    PITCH_MAX: PITCH_MAX, blankInput: blankInput, createCraft: createCraft,
-    forward: forward, yawPitchOf: yawPitchOf, integrateShip: integrateShip
+    PITCH_MAX: PITCH_MAX, WALK: WALK, SPRINT: SPRINT, blankInput: blankInput, createCraft: createCraft,
+    forward: forward, yawPitchOf: yawPitchOf, integrateShip: integrateShip, integrateFoot: integrateFoot
   };
   root.MzAi = root.MzAi || {};
   root.MzAi.physics = api;

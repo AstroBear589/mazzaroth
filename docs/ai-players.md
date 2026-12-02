@@ -187,6 +187,19 @@ npm test
 
 `check` is `node --check` on the AI scripts. The game has no compile step.
 
+## Phase 2
+
+On-foot fights, a quest playthrough, seeded looks, team matches of up to 12, and an AI-only bracket are in the same modules. The cheat-guide notes and the places the guide disagrees with this build are in `docs/ai-knowledge/README.md`. Yanuwn can be found by an automated run once. After that recording is stored, later AI runs skip him. Human play is unchanged.
+
+Field sizes:
+
+- Free-for-all: 2 to 12 pilots.
+- Two teams of 6, or three teams of 4.
+- Friendly fire stays off unless the match asks for it.
+- At 12 pilots the brains decide less often and the spectator drops distant names.
+
+`?mzai=melee`, `?mzai=story`, `?mzai=tournament`, and `format=teams2` or `format=teams3`.
+
 ## Roadmap
 
 Not in this phase, because each one needs its own sense of the world and the world still has a single avatar:
