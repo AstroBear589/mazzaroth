@@ -64,6 +64,7 @@ test("a fault during a recorded match writes a bug report and a clip", async ({ 
   expect(inc.seed).toBe(9);
   expect(inc.replay.length).toBeGreaterThan(4);
   expect(inc.stack.length).toBeGreaterThan(10);
+  expect(inc.recording).toBe("fault-clip");
   fs.writeFileSync(path.join(OUT, "nan-position.json"), JSON.stringify(inc, null, 2));
   expect(result.clipBytes).toBeGreaterThan(800);
   const buf = writeClip("fault-clip.webm", result.clip);

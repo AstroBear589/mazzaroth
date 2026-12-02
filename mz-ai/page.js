@@ -163,9 +163,11 @@
     try {
       var report = MzAi.wallet.runDemo({ seed: parseInt(flag("seed", "7"), 10) || 7 });
       showWallet(report, null);
+      window.__mzAiResult = { mode: "wallet", done: true, completed: true, result: report, incidents: [] };
       return report;
     } catch (e) {
       showWallet(null, e);
+      window.__mzAiResult = { mode: "wallet", done: true, completed: false, result: null, incidents: [incident("wallet-demo-threw", "fail", e.message, { mode: "wallet", stack: e.stack })] };
       throw e;
     }
   }
@@ -213,6 +215,26 @@
     return m.run(limit);
   }
 
+  function incident(kind, severity, message, extra) {
+    extra = extra || {};
+    var err = new Error(message);
+    return {
+      id: "bug-" + (extra.mode || "soak") + "-" + (extra.seed == null ? 0 : extra.seed) + "-" + kind,
+      kind: kind,
+      severity: severity || "fail",
+      mode: extra.mode || "",
+      seed: extra.seed == null ? 0 : extra.seed,
+      difficulty: extra.difficulty || "",
+      timestamp: new Date().toISOString(),
+      message: message,
+      stack: extra.stack || err.stack || "",
+      craftId: extra.craftId || "",
+      gameState: extra.gameState || null,
+      replay: extra.replay || [],
+      recording: extra.recording || null
+    };
+  }
+
   function publishResult(match, done) {
     var res = match.result();
     window.__mzAiResult = {
@@ -239,11 +261,9 @@
       });
       res.incidents.forEach(function (inc) { incidents.push(inc); });
       if (!faultName && !res.completed) {
-        incidents.push({
-          kind: "no-finish", severity: "fail", mode: mode, seed: res.seed, difficulty: diff,
-          message: mode + " " + diff + " with " + bots + " pilots did not finish",
-          timestamp: new Date().toISOString(), replay: []
-        });
+        incidents.push(incident("no-finish", "fail", mode + " " + diff + " with " + bots + " pilots did not finish", {
+          mode: mode, seed: res.seed, difficulty: diff
+        }));
       }
     }
     if (fault) {
@@ -259,24 +279,24 @@
     }
     var walletReport = null;
     var walletBlocked = false;
-    try { walletReport = MzAi.wallet.runDemo({ seed: base }); } catch (e) { incidents.push({ kind: "wallet-demo-threw", severity: "fail", message: e.message, stack: e.stack }); }
+    try { walletReport = MzAi.wallet.runDemo({ seed: base }); } catch (e) { incidents.push(incident("wallet-demo-threw", "fail", e.message, { mode: "wallet", seed: base, stack: e.stack })); }
     if (walletReport) {
       var auditor = MzAi.harness.createHarness({ mode: "wallet", seed: base, difficulty: "n/a" });
       auditor.auditReceipt(walletReport.payment);
       auditor.auditReceipt(walletReport.swap);
       auditor.failures().forEach(function (inc) { incidents.push(inc); });
       if (JSON.stringify(walletReport).indexOf(MzAi.guard.SEED_PREFIX) >= 0) {
-        incidents.push({ kind: "seed-leaked", severity: "fail", message: "wallet report included an AI seed" });
+        incidents.push(incident("seed-leaked", "fail", "wallet report included an AI seed", { mode: "wallet", seed: base }));
       }
     }
     try { MzAi.wallet.runDemo({ seed: base, endpoint: "wss://s1.ripple.com", networkId: 0 }); }
     catch (e) { walletBlocked = e.code === "MZ_AI_WALLET_BLOCKED"; }
-    if (!walletBlocked) incidents.push({ kind: "wallet-guard-violation", severity: "fail", message: "mainnet demo was not blocked" });
+    if (!walletBlocked) incidents.push(incident("wallet-guard-violation", "fail", "mainnet demo was not blocked", { mode: "wallet", seed: base }));
 
     var clip = "";
     var clipBytes = 0;
     var clipMime = "";
-    if (flag("record", fault ? "1" : "1") !== "0") {
+    if (flag("record", "1") !== "0") {
       var done = new Promise(function (resolve) {
         startMatch({
           mode: "race",
@@ -291,7 +311,7 @@
           onDone: function (match, recP) {
             var res = match.result();
             res.incidents.forEach(function (inc) { incidents.push(inc); });
-            summaries.push({ mode: "race-realtime", seed: base, ok: res.ok, winner: res.winner });
+            summaries.push({ mode: "race-realtime", seed: base, ok: res.ok, completed: !!res.completed, timedOut: !!res.timedOut, winner: res.winner });
             if (!recP) { resolve(); return; }
             recP.then(function (rec) {
               if (!rec) { resolve(); return; }
@@ -302,7 +322,7 @@
               clipBytes = blob.size;
               return MzAi.record.blobToBase64(blob);
             }).then(function (b64) { clip = b64 || ""; resolve(); }).catch(function (e) {
-              incidents.push({ kind: "record-failed", severity: "fail", message: String(e.message || e) });
+              incidents.push(incident("record-failed", "fail", String(e.message || e), { mode: "race", seed: base, stack: e.stack }));
               resolve();
             });
           }
@@ -311,8 +331,12 @@
       await done;
     }
     pageErrors.forEach(function (msg) {
-      incidents.push({ kind: "js-error", severity: "fail", message: msg, mode: "page", seed: base, difficulty: "normal", timestamp: new Date().toISOString(), replay: [] });
+      incidents.push(incident("js-error", "fail", msg, { mode: "page", seed: base, difficulty: "normal" }));
     });
+    if (clipBytes > 0) {
+      var clipName = fault ? "fault-clip" : "soak-clip";
+      incidents.forEach(function (inc) { if (!inc.recording) inc.recording = clipName; });
+    }
     var fpsFrames = [];
     var fpsLast = performance.now();
     var fpsMatch = MzAi.match.createMatch({ mode: "dogfight", players: 12, seed: base + 5, difficulty: "normal", maxTime: 4 });
@@ -357,6 +381,7 @@
       done: res.done, metBearable: res.metBearable, metYanuwn: res.metYanuwn,
       yanuwnLocked: res.yanuwnLocked, loadout: res.loadout, left: res.left, ok: res.ok
     };
+    window.__mzAiResult = { mode: "story", done: true, completed: !!res.ok, result: window.__mzAiStory, incidents: [] };
     log(JSON.stringify(window.__mzAiStory, null, 2));
     if (!res.metYanuwn || flag("record", "") !== "1") return;
     var trail = res.trail || [];
@@ -485,6 +510,7 @@
     });
     log(JSON.stringify(table, null, 2));
     window.__mzAiBracket = table;
+    window.__mzAiResult = { mode: "tournament", done: true, completed: !!table.champion || !!table.winner, result: table, incidents: [] };
   } else if (mzai === "race" || mzai === "dogfight" || mzai === "melee") {
     var auto = readForm();
     auto.mode = mzai;
