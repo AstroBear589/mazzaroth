@@ -30,7 +30,7 @@ Then open one of these:
 
 Query names:
 
-- `mzai` — `race`, `dogfight`, `melee`, `wallet`, `soak`, `story`, `tournament`, `feel`, `phone`, `pilot`, or `1` for the panel.
+- `mzai` — `race`, `dogfight`, `melee`, `wallet`, `soak`, `story`, `tournament`, `feel`, `phone`, `platform`, `pilot`, or `1` for the panel.
 - `vs` — `ai` (everyone is CPU) or `cpu` (slot 0 is you).
 - `diff` — `easy`, `normal`, `hard`, `legendary`.
 - `bots` — AI ships. Capped at 4 on a machine with few cores or `deviceMemory <= 4`, otherwise 8.
@@ -248,22 +248,30 @@ Each row is one of:
 
 `observed.swingGapFrames` is the gap between two swings while attack is held. It is printed so it can be read. It is not scored against Mortal Kombat recovery, because those are different quantities.
 
-## Phone profiles
+## Platform matrix
 
-Every AI suite also runs under a phone profile: soak, feel, playthrough, multiplayer, and a 100-player rendered client. The command is `npm run test:phone`.
+Every AI suite runs on four input platforms: soak, feel, playthrough, multiplayer, and the 100-player rendered view. The command is `npm run test:phone` (the same run as `npm run test:platform`). Each report has a `summary` of pass or fail per suite, and each suite row has pass or fail for glyphs, deadzone, sensitivity, rumble, camera, and quality.
 
-Playwright emulates two devices:
+The four platforms:
 
-- iPhone 11 Pro Max, WebKit, touch, devicePixelRatio 3, portrait and landscape.
-- Pixel 5 as the mid-range Android, Chromium, touch.
+| Platform | Browser | Input | Quality |
+| --- | --- | --- | --- |
+| iPhone 11 Pro Max | WebKit emulation, portrait and landscape, devicePixelRatio 3 | On-screen touch stick and fire. No keys. | Low. Heap budget 1 GB when the browser exposes a heap. |
+| PC | Desktop Chromium | Keyboard and mouse. | High. Ultra is not a graphics style in this build. |
+| Xbox | Desktop Chromium | Virtual gamepad, `mapping: "standard"`, id with vendor `045e`. | High. |
+| PlayStation | Desktop Chromium | Virtual gamepad, `mapping: "standard"`, id with vendor `054c` and DualSense. | High. |
 
-The page is `ai-match.html?mzai=phone&quality=low&suite=soak`. `suite` is `soak`, `feel`, `playthrough`, `multiplayer`, or `crowd` (the 100-player view). An init script sets `deviceMemory` to 2 and `hardwareConcurrency` to 4 so the Low quality profile is the one that runs. The lead pilot's stick and fire go through the on-screen pad (`#mz-stick`, `#mz-fire`) as pointer events. The phone page does not listen for keys.
+Pixel 5 Android emulation still runs, as a secondary profile. It is not one of the four.
 
-Each device writes `qa/phone-<profile>.json`. A row has fps, frames slower than 32 ms, heap when the browser exposes it, touch-control failures, and HUD layout failures (a control off-screen, under 44 px, overlapping, or covered by the panel). Those failures use the same incident shape as the soak harness: kind, severity, mode, device, orientation, engine. The heap budget is 1 GB. That is the Low-quality phone limit. It is not a number from a reference game. WebKit does not expose `performance.memory`, so an iPhone row says `memoryStatus: "not-exposed"` unless a heap was actually readable. The Android Chromium row measures the heap and fails if it is over 1 GB. A measured iPhone heap over 1 GB fails the same way.
+A virtual gamepad replaces `navigator.getGamepads`. Xbox buttons are A B X Y, LB RB LT RT, View, and Menu. PlayStation buttons are Cross, Circle, Square, Triangle, L1 R1 L2 R2, Create, and Options. Those names and the indices 0 through 15 are the remap steps in `mz-pad-ps.js`. Prompts and the training line use the same glyph table as `game.js` (`Mm`): Xbox letters, or PlayStation Cross, Circle, Square, Triangle, L2, Create, and Options. The phone HUD keeps the on-screen letters A X B Y LT RT, which is what the touch buttons in the client show.
 
-This is device emulation. It is not a physical iPhone or a physical Android phone. Screen size, pixel ratio, and the browser engine are simulated on this machine. A spot check on a real iPhone is still recommended before treating a phone result as something a handset will do. The report text says that, and so does this section.
+The stick deadzone checked on the pads is the game's radial curve, `XH = 0.16` in `Vq`. A stick inside that radius reads as zero. Mouse and look sensitivity is the 0.3 to 3 slider, default 1, with the Gaming PC preset on the desktop and the Touch preset on the phone. The pads do not have a second sensitivity slider. Past the deadzone, stick magnitude is rescaled toward full deflection. Rumble is `vibrationActuator.playEffect("dual-rumble")` with both `weakMagnitude` and `strongMagnitude`. Keyboard and touch rows mark rumble not-applicable. Adaptive triggers are not part of this check. Camera feel is the chase ease (rate 5): 200 ms to close 63 percent of an offset, plus a look response for the mouse or the right stick.
 
-The multiplayer row is the local AI dogfight. It does not open the live Supabase socket. The 100-player row draws 100 markers on the phone canvas and pans them from the stick. It does not raise the game's shard cap.
+Failures use the same incident shape as the soak harness. Each project writes `qa/platform-<profile>.json`.
+
+This is emulation, and the gamepads are virtual. They are not a physical iPhone, a physical Xbox controller, or a physical PlayStation controller. A spot check on the real hardware is still recommended. The report text says that, and so does this section.
+
+The multiplayer row is the local AI dogfight. It does not open the live Supabase socket. The 100-player row draws 100 markers and moves them from that platform's input. It does not raise the game's shard cap. WebKit does not expose `performance.memory`, so an iPhone row says `memoryStatus: "not-exposed"` unless a heap was actually readable. A measured iPhone heap over 1 GB fails.
 
 ## Roadmap
 

@@ -27,12 +27,18 @@
     prof.w = 854;
     prof.h = 480;
     prof.brainHz = 8;
+  } else if (flag("quality", "") === "high") {
+    prof.low = false;
+    prof.fps = 30;
+    prof.w = 1280;
+    prof.h = 720;
+    prof.brainHz = 12;
   }
   canvas.width = prof.w;
   canvas.height = prof.h;
 
   var held = {};
-  var phoneMode = flag("mzai", "1") === "phone";
+  var phoneMode = flag("mzai", "1") === "phone" || flag("mzai", "1") === "platform";
   if (!phoneMode) {
     window.addEventListener("keydown", function (e) {
       var tag = e.target && e.target.tagName;
@@ -423,11 +429,14 @@
   function runPhone() {
     var suite = flag("suite", "soak");
     if (suite === "crowd" || suite === "100") suite = "100-player";
+    var platform = flag("platform", "iphone");
+    if (MzAi.platform.REQUIRED.indexOf(platform) < 0 && platform !== "android") platform = "iphone";
+    MzAi.platform.use(platform);
     var orientation = window.innerWidth >= window.innerHeight ? "landscape" : "portrait";
     var ua = navigator.userAgent || "";
     var engine = /Chrome|Chromium/.test(ua) ? "chromium" : "webkit";
-    MzAi.touch.mount(document.body);
-    panel.innerHTML = "<div class=\"tag\">TESTNET</div><div>Low · touch · " + suite + "</div>";
+    var touchPlatform = platform === "iphone" || platform === "android";
+    panel.innerHTML = "<div class=\"tag\">TESTNET</div><div>" + platform + " · " + (prof.low ? "Low" : "High") + " · " + suite + "</div>";
     var keyboard = false;
     window.addEventListener("keydown", function () { keyboard = true; });
 
@@ -470,10 +479,8 @@
     }
 
     function trackFollow() {
-      if (typeof MzAi.touch.follow === "function") {
-        follow += MzAi.touch.follow();
-        followN++;
-      }
+      follow += MzAi.platform.follow();
+      followN++;
     }
 
     function tick(now) {
@@ -490,12 +497,12 @@
         trackFollow();
       } else if (crowd.length) {
         var drive = { stickYaw: Math.sin(now / 400) * 0.6, stickPitch: 0.25, fire: false };
-        MzAi.touch.drive(drive);
+        MzAi.platform.drive(drive);
         trackFollow();
-        paintCrowd(MzAi.touch.read());
+        paintCrowd(MzAi.platform.read());
       } else if (suite === "feel") {
         var aim = { stickYaw: 0.45, stickPitch: -0.2, fire: (frames.length % 20) < 8 };
-        MzAi.touch.drive(aim);
+        MzAi.platform.drive(aim);
         trackFollow();
       }
       if (now - started < 1600) requestAnimationFrame(tick);
@@ -518,7 +525,9 @@
       avg = gaps.length ? avg / gaps.length : 0;
       var heap = (typeof performance !== "undefined" && performance.memory && performance.memory.usedJSHeapSize) || null;
       var budget = 1024 * 1024 * 1024;
-      var layout = MzAi.touch.layout();
+      var layout = touchPlatform && MzAi.touch.layout ? MzAi.touch.layout() : { issues: [] };
+      var selectedQuality = prof.low ? "low" : "high";
+      var platformChecks = MzAi.platform.checks(selectedQuality);
       var incidents = [];
       function incident(kind, message) {
         incidents.push({
@@ -535,12 +544,18 @@
           replay: null
         });
       }
-      layout.issues.forEach(function (msg) { incident("touch-layout", msg); });
-      if (keyboard) incident("touch-control", "a keyboard event arrived; this profile drives the on-screen controls");
-      if (MzAi.touch.events() < 1) incident("touch-control", "the on-screen controls received no input");
-      if (followN && follow / followN > 0.35) incident("touch-control", "the stick did not follow the AI pointer");
+      if (touchPlatform) layout.issues.forEach(function (msg) { incident("touch-layout", msg); });
+      if (touchPlatform && keyboard) incident("touch-control", "a keyboard event arrived; this profile drives the on-screen controls");
+      if ((platform === "xbox" || platform === "playstation") && keyboard) incident("gamepad", "a keyboard event arrived; this profile drives the virtual gamepad");
+      if (platform === "pc" && !keyboard) incident("keyboard", "the PC profile did not send a key");
+      if (touchPlatform && MzAi.touch.events() < 1) incident("touch-control", "the on-screen controls received no input");
+      if (followN && follow / followN > 0.35) incident("input", "the platform input did not follow the AI");
       if (flag("quality", "") === "low" && !prof.low) incident("quality", "Low quality was not selected");
-      if (heap != null && heap > budget) incident("memory", "heap " + heap + " is over the 1 GB Low budget");
+      if (flag("quality", "") === "high" && prof.low) incident("quality", "High quality was not selected");
+      Object.keys(platformChecks).forEach(function (name) {
+        if (platformChecks[name].status === "fail") incident(name, name + " check failed");
+      });
+      if ((platform === "iphone" || platform === "android") && heap != null && heap > budget) incident("memory", "heap " + heap + " is over the 1 GB Low budget");
       if (avg > 50) incident("stutter", "average frame " + avg.toFixed(1) + "ms");
       if (frames.length < 8) incident("stutter", "only " + frames.length + " frames were drawn");
       if (suite === "100-player" && drawn !== 100) incident("render", "rendered " + drawn + " of 100 players");
@@ -555,16 +570,20 @@
       window.__mzAiPhone = {
         done: true,
         emulation: true,
-        emulationNote: "Playwright device emulation, not a physical phone. A real iPhone spot check is still recommended.",
+        emulationNote: "Playwright emulation and virtual gamepads are not real hardware. A spot check on a real iPhone, a real Xbox pad, and a real PlayStation pad is still recommended.",
+        platform: platform,
+        secondary: platform === "android",
         profile: flag("profile", ""),
         suite: suite,
         orientation: orientation,
         viewport: { w: window.innerWidth, h: window.innerHeight },
         dpr: window.devicePixelRatio || 1,
         engine: engine,
-        quality: prof.low ? "low" : "normal",
-        input: "touch",
+        quality: selectedQuality,
+        ultra: "not-in-build",
+        input: MzAi.platform.inputName(),
         keyboard: keyboard,
+        checks: platformChecks,
         fps: avg ? Math.round(1000 / avg) : 0,
         avgMs: Math.round(avg * 10) / 10,
         stutters: stutters,
@@ -611,7 +630,7 @@
   }));
   bind();
 
-  if (mzai === "phone") {
+  if (mzai === "phone" || mzai === "platform") {
     runPhone();
   } else if (mzai === "feel") {
     runFeel();

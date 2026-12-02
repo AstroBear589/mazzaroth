@@ -47,6 +47,21 @@ module.exports = portForThisRun().then(function (port) {
         use: { browserName: "chromium", viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
       },
       {
+        name: "pc-desktop",
+        testMatch: /phone\.spec\.js/,
+        use: { browserName: "chromium", viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: false }
+      },
+      {
+        name: "xbox-pad",
+        testMatch: /phone\.spec\.js/,
+        use: { browserName: "chromium", viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: false }
+      },
+      {
+        name: "playstation-pad",
+        testMatch: /phone\.spec\.js/,
+        use: { browserName: "chromium", viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: false }
+      },
+      {
         name: "iphone-11-pro-max-portrait",
         testMatch: /phone\.spec\.js/,
         use: Object.assign({}, iphone, { defaultBrowserType: "webkit", browserName: "webkit" })

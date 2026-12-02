@@ -70,7 +70,10 @@
         var wp = point(goal);
         var sensed = { now: t, mode: "race", self: craft, waypoint: wp, neighbor: null };
         var input = brain.decide(sensed);
-        if (opts.touch && root.MzAi && root.MzAi.touch && root.MzAi.touch.drive) {
+        if (opts.touch && root.MzAi && root.MzAi.platform && root.MzAi.platform.active && root.MzAi.platform.active()) {
+          root.MzAi.platform.drive(input);
+          input = root.MzAi.platform.read();
+        } else if (opts.touch && root.MzAi && root.MzAi.touch && root.MzAi.touch.drive) {
           root.MzAi.touch.drive(input);
           input = root.MzAi.touch.read();
         }

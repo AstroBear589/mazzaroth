@@ -119,7 +119,10 @@
             sensed.now = this.t;
             sensed.self = c;
             input = brains[i].decide(sensed);
-            if (opts.touch && i === 0 && root.MzAi && root.MzAi.touch && root.MzAi.touch.drive) {
+            if (opts.touch && i === 0 && root.MzAi && root.MzAi.platform && root.MzAi.platform.active && root.MzAi.platform.active()) {
+              root.MzAi.platform.drive(input);
+              input = root.MzAi.platform.read();
+            } else if (opts.touch && i === 0 && root.MzAi && root.MzAi.touch && root.MzAi.touch.drive) {
               root.MzAi.touch.drive(input);
               input = root.MzAi.touch.read();
             }

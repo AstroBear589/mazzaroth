@@ -9,6 +9,7 @@
     "test:feel": "node scripts/feel-report.js && node --test tests/feel/*.test.js",
     "test:feel:clips": "playwright test tests/e2e/feel-clips.spec.js --reporter=line",
     "test:phone": "playwright test tests/e2e/phone.spec.js --reporter=line",
+    "test:platform": "playwright test tests/e2e/phone.spec.js --reporter=line",
     "test:all": "npm run check && npm test && npm run test:soak"
   },
   "devDependencies": {
