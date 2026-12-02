@@ -17,12 +17,31 @@ function looksPlayable(buf) {
   return webm || mp4;
 }
 
+async function waitForSoak(page) {
+  try {
+    await page.waitForFunction(() => window.__mzAiSoakResult, null, { timeout: 150000 });
+  } catch (err) {
+    const closed = page.isClosed() || /closed|Target page|browser has been closed/i.test(String(err && err.message || err));
+    if (closed) {
+      fs.mkdirSync(OUT, { recursive: true });
+      fs.writeFileSync(path.join(OUT, "browser-closed.json"), JSON.stringify({
+        ok: false,
+        kind: "browser-closed",
+        severity: "fail",
+        message: String(err && err.message || err),
+        note: "The browser closed before the soak published a result. This run did not close the browser on purpose."
+      }, null, 2));
+    }
+    throw err;
+  }
+}
+
 test("soak runs AI matches, blocks mainnet, and writes a playable clip", async ({ page }) => {
   fs.mkdirSync(OUT, { recursive: true });
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
   await page.goto("/ai-match.html?mzai=soak&n=2&seed=42&record=1");
-  await page.waitForFunction(() => window.__mzAiSoakResult, null, { timeout: 150000 });
+  await waitForSoak(page);
   const result = await page.evaluate(() => window.__mzAiSoakResult);
   fs.writeFileSync(path.join(OUT, "soak-result.json"), JSON.stringify({
     ok: result.ok,
@@ -56,7 +75,7 @@ test("soak runs AI matches, blocks mainnet, and writes a playable clip", async (
 test("a fault during a recorded match writes a bug report and a clip", async ({ page }) => {
   fs.mkdirSync(OUT, { recursive: true });
   await page.goto("/ai-match.html?mzai=soak&n=1&seed=9&fault=nan&record=1");
-  await page.waitForFunction(() => window.__mzAiSoakResult, null, { timeout: 150000 });
+  await waitForSoak(page);
   const result = await page.evaluate(() => window.__mzAiSoakResult);
   expect(result.ok).toBe(false);
   const inc = (result.summary.incidents || []).find((row) => row.kind === "nan-position");
