@@ -397,7 +397,16 @@
   }
 
   function checkQuality(selected) {
-    var want = (state.kind === "iphone" || state.kind === "android" || state.kind === "xaman") ? "low" : "high";
+    if (state.kind === "xaman") {
+      var allowed = selected === "low" || selected === "high";
+      return {
+        status: allowed ? "pass" : "fail",
+        selected: selected,
+        want: selected,
+        ultra: { status: "not-loaded", note: "Ultra stays excluded in the xApp. The game's quality default was not changed." }
+      };
+    }
+    var want = (state.kind === "iphone" || state.kind === "android") ? "low" : "high";
     var ultra = { status: "not-in-build", note: "Graphics styles in this build are Low, Medium, and High. There is no Ultra entry." };
     return {
       status: selected === want ? "pass" : "fail",

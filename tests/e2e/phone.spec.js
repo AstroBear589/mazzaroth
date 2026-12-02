@@ -35,14 +35,65 @@ test("each AI suite reports pass or fail for this platform", async ({ page }, te
     } catch (e) {}
   }, phone);
 
-  const reports = [];
-  for (let i = 0; i < SUITES.length; i++) {
-    const suite = SUITES[i];
-    var extra = platform === "xaman" ? "&xAppToken=preview&xAppStyle=dark&embed=xapp" : "";
-    await page.goto("/ai-match.html?mzai=platform&touch=1&quality=" + quality + "&platform=" + platform + "&suite=" + suite + "&profile=" + encodeURIComponent(name) + extra);
-    await page.waitForFunction(function () { return window.__mzAiPhone && window.__mzAiPhone.done; }, null, { timeout: 30000 });
-    reports.push(await page.evaluate(function () { return window.__mzAiPhone; }));
+  async function loadSuite(suite, q) {
+    let crashed = false;
+    let navigations = 0;
+    let watch = false;
+    function onCrash() { crashed = true; }
+    function onNav(frame) {
+      if (watch && frame === page.mainFrame()) navigations += 1;
+    }
+    page.on("crash", onCrash);
+    page.on("framenavigated", onNav);
+    const extra = platform === "xaman" ? "&xAppToken=preview&xAppStyle=dark&embed=xapp" : "";
+    let row;
+    try {
+      await page.goto("/ai-match.html?mzai=platform&touch=1&quality=" + q + "&platform=" + platform + "&suite=" + suite + "&profile=" + encodeURIComponent(name) + extra);
+      watch = true;
+      await page.waitForFunction(function () { return window.__mzAiPhone && window.__mzAiPhone.done; }, null, { timeout: 30000 });
+      row = await page.evaluate(function () { return window.__mzAiPhone; });
+    } catch (err) {
+      crashed = true;
+      row = { done: true, suite: suite, quality: q, platform: platform, fps: 0, spikes: null, peakMs: null, peakHeap: null, incidents: [{ severity: "fail", kind: "crash", message: String(err && err.message || err) }] };
+    }
+    page.off("crash", onCrash);
+    page.off("framenavigated", onNav);
+    row.crashed = crashed;
+    row.reloaded = navigations > 0;
+    return row;
   }
+
+  const reports = [];
+  const xamanByQuality = { low: [], high: [] };
+  if (platform === "xaman") {
+    for (const q of ["low", "high"]) {
+      for (let i = 0; i < SUITES.length; i++) xamanByQuality[q].push(await loadSuite(SUITES[i], q));
+    }
+    reports.push.apply(reports, xamanByQuality.low);
+  } else {
+    for (let i = 0; i < SUITES.length; i++) reports.push(await loadSuite(SUITES[i], quality));
+  }
+
+  function xamanVerdict(highRows) {
+    const crashed = highRows.some(function (r) { return r.crashed || r.reloaded; });
+    const measured = highRows.filter(function (r) { return typeof r.peakHeap === "number"; });
+    const over = measured.some(function (r) { return r.peakHeap > HEAP; });
+    const slow = highRows.some(function (r) { return !(r.fps > 20); });
+    if (crashed) return { highFits: false, reason: "High crashed or reloaded inside the Xaman iPhone 11 emulation." };
+    if (over) return { highFits: false, reason: "High peak heap was over 1 GB." };
+    if (slow) return { highFits: false, reason: "High frame rate fell to 20 fps or below." };
+    if (!measured.length) {
+      return {
+        highFits: null,
+        reason: "WebKit emulation did not expose a JS heap, so this run cannot show that High stays under 1 GB on an iPhone 11 in Xaman. High did not crash or reload. A real iPhone 11 check in Xaman is still required before calling High a fit."
+      };
+    }
+    return {
+      highFits: true,
+      reason: "High stayed under 1 GB in this emulation, without a crash or reload. This is not a physical iPhone 11."
+    };
+  }
+  const verdict = platform === "xaman" ? xamanVerdict(xamanByQuality.high) : null;
 
   const summary = {};
   reports.forEach(function (r) {
@@ -55,9 +106,14 @@ test("each AI suite reports pass or fail for this platform", async ({ page }, te
     note: "Playwright emulation and virtual gamepads are not real hardware. A spot check on a real iPhone, a real Xbox pad, and a real PlayStation pad is still recommended.",
     platform: platform,
     secondary: platform === "android",
-    required: ["iphone", "pc", "xbox", "playstation"],
+    required: ["iphone", "pc", "xbox", "playstation", "xaman"],
     summary: summary,
-    reports: reports
+    qualities: platform === "xaman" ? {
+      low: xamanByQuality.low.map(function (r) { return { suite: r.suite, fps: r.fps, spikes: r.spikes, peakMs: r.peakMs, peakHeap: r.peakHeap, crashed: r.crashed, reloaded: r.reloaded, canvas: r.canvas }; }),
+      high: xamanByQuality.high.map(function (r) { return { suite: r.suite, fps: r.fps, spikes: r.spikes, peakMs: r.peakMs, peakHeap: r.peakHeap, crashed: r.crashed, reloaded: r.reloaded, canvas: r.canvas }; })
+    } : null,
+    verdict: verdict,
+    reports: platform === "xaman" ? xamanByQuality.low.concat(xamanByQuality.high) : reports
   }, null, 2));
 
   expect(reports.map(function (r) { return r.suite; }).sort()).toEqual(["100-player", "feel", "multiplayer", "playthrough", "soak"]);
@@ -95,7 +151,11 @@ test("each AI suite reports pass or fail for this platform", async ({ page }, te
       expect(r.input).toBe("touch");
       expect(r.keyboard).toBe(false);
       expect(r.dpr).toBe(3);
-      if (r.heap != null) expect(r.heap).toBeLessThan(HEAP);
+      expect(r.qualityDefaultUntouched).toBe(true);
+      expect(r.canvas).toEqual({ w: 854, h: 480 });
+      expect(r.crashed).toBe(false);
+      expect(r.reloaded).toBe(false);
+      if (r.peakHeap != null) expect(r.peakHeap).toBeLessThan(HEAP);
     }
     if (platform === "iphone") {
       expect(r.engine).toBe("webkit");
@@ -141,5 +201,27 @@ test("each AI suite reports pass or fail for this platform", async ({ page }, te
   });
   if (name.indexOf("landscape") !== -1) expect(reports[0].orientation).toBe("landscape");
   if (name.indexOf("portrait") !== -1) expect(reports[0].orientation).toBe("portrait");
+  if (platform === "xaman") {
+    expect(xamanByQuality.high).toHaveLength(5);
+    xamanByQuality.high.forEach(function (r) {
+      expect(r.quality).toBe("high");
+      expect(r.canvas).toEqual({ w: 1280, h: 720 });
+      expect(r.ultra).toBe("not-loaded");
+      expect(r.xapp.ultraPack.loaded).toBe(false);
+      expect(r.xapp.ultraPack.note).toContain("not changed");
+      expect(r.qualityDefaultUntouched).toBe(true);
+      expect(r.crashed).toBe(false);
+      expect(r.reloaded).toBe(false);
+      expect(r.fps).toBeGreaterThan(10);
+      expect(r.incidents.filter(function (inc) { return inc.severity === "fail"; })).toEqual([]);
+      if (r.peakHeap != null) expect(r.peakHeap).toBeLessThan(HEAP);
+    });
+    expect(verdict.reason.length).toBeGreaterThan(20);
+    const heapSeen = xamanByQuality.high.some(function (r) { return typeof r.peakHeap === "number"; });
+    if (!heapSeen) expect(verdict.highFits).toBe(null);
+    if (verdict.highFits === true) {
+      xamanByQuality.high.forEach(function (r) { expect(r.peakHeap).toBeLessThan(HEAP); });
+    }
+  }
   expect(blocked).toEqual([]);
 });

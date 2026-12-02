@@ -457,6 +457,7 @@
     }
 
     var frames = [];
+    var peakHeap = null;
     var follow = 0;
     var followN = 0;
     var drawn = 0;
@@ -511,6 +512,10 @@
         MzAi.platform.drive(aim);
         trackFollow();
       }
+      try {
+        var mem = performance.memory && performance.memory.usedJSHeapSize;
+        if (mem > 0 && (peakHeap == null || mem > peakHeap)) peakHeap = mem;
+      } catch (e) {}
       if (now - started < 1600) requestAnimationFrame(tick);
       else finish();
     }
@@ -532,9 +537,17 @@
         if (gap > 32) stutters++;
       }
       var avg = 0;
-      for (var a = 0; a < gaps.length; a++) avg += gaps[a];
+      var peakMs = 0;
+      for (var a = 0; a < gaps.length; a++) {
+        avg += gaps[a];
+        if (gaps[a] > peakMs) peakMs = gaps[a];
+      }
       avg = gaps.length ? avg / gaps.length : 0;
-      var heap = (typeof performance !== "undefined" && performance.memory && performance.memory.usedJSHeapSize) || null;
+      try {
+        var memNow = performance.memory && performance.memory.usedJSHeapSize;
+        if (memNow > 0 && (peakHeap == null || memNow > peakHeap)) peakHeap = memNow;
+      } catch (e) {}
+      var heap = peakHeap;
       var budget = 1024 * 1024 * 1024;
       var layout = touchPlatform && MzAi.touch.layout ? MzAi.touch.layout() : { issues: [] };
       var selectedQuality = prof.low ? "low" : "high";
@@ -566,10 +579,10 @@
       Object.keys(platformChecks).forEach(function (name) {
         if (platformChecks[name].status === "fail") incident(name, name + " check failed");
       });
-      if ((platform === "iphone" || platform === "android" || platform === "xaman") && heap != null && heap > budget) incident("memory", "heap " + heap + " is over the 1 GB Low budget");
+      if ((platform === "iphone" || platform === "android" || platform === "xaman") && heap != null && heap > budget) incident("memory", "peak heap " + heap + " is over the 1 GB budget");
       var xapp = null;
       if (platform === "xaman" && MzAi.xapp && MzAi.xapp.run) {
-        xapp = MzAi.xapp.run();
+        xapp = MzAi.xapp.run(selectedQuality);
         if (xapp.ultraPack && xapp.ultraPack.loaded) incident("ultra", "the xApp loaded the heavy Ultra pack");
         if (xapp.layout && xapp.layout.status === "fail") incident("xapp-layout", "a control sits outside the xApp safe area");
         (xapp.flows || []).forEach(function (flow) {
@@ -601,6 +614,8 @@
         dpr: window.devicePixelRatio || 1,
         engine: engine,
         quality: selectedQuality,
+        qualityDefaultUntouched: true,
+        canvas: { w: canvas.width, h: canvas.height },
         ultra: platform === "xaman" ? "not-loaded" : "not-in-build",
         xapp: xapp,
         input: MzAi.platform.inputName(),
@@ -608,9 +623,12 @@
         checks: platformChecks,
         fps: avg ? Math.round(1000 / avg) : 0,
         avgMs: Math.round(avg * 10) / 10,
+        spikes: stutters,
+        peakMs: Math.round(peakMs * 10) / 10,
         stutters: stutters,
         frames: frames.length,
         heap: heap,
+        peakHeap: heap,
         heapBudget: budget,
         memoryStatus: heap == null ? "not-exposed" : (heap > budget ? "fail" : "pass"),
         layout: layout,

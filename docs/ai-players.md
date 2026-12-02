@@ -260,7 +260,7 @@ The five platforms:
 | PC | Desktop Chromium | Keyboard and mouse. | High. Ultra is not a graphics style in this build. |
 | Xbox | Desktop Chromium | Virtual gamepad, `mapping: "standard"`, id with vendor `045e`. | High. |
 | PlayStation | Desktop Chromium | Virtual gamepad, `mapping: "standard"`, id with vendor `054c` and DualSense. | High. |
-| Xaman xApp | iOS WebKit, a Xaman user agent, `xAppToken` and `xAppStyle` launch params | On-screen touch inside the xApp safe area. | Low. The heavy Ultra profile is not loaded. Heap budget 1 GB when a heap is exposed. |
+| Xaman xApp | iOS WebKit, a Xaman user agent, `xAppToken` and `xAppStyle` launch params, iPhone 11 Pro Max viewport | On-screen touch inside the xApp safe area. | Low and High, both measured. Ultra stays excluded. The game's quality default is not changed. |
 
 Pixel 5 Android emulation still runs, as a secondary profile. It is not one of the five.
 
@@ -273,6 +273,8 @@ Failures use the same incident shape as the soak harness. Each project writes `q
 The safe insets in that emulation are the test container's own insets, 47 px on top and 34 px on the bottom. They are not a number published by Xaman. Controls have to sit inside that box.
 
 The Xaman column is a mocked xApp WebView. It installs `xumm.xapp` and `ReactNativeWebView` with the commands the game already posts: `ready`, `close`, `openSignRequest`, plus payload resolved, payload rejected, and the theme from `xAppStyle`. The AI playthrough runs on the touch controls. The wallet rows are sign-in, payment, a trust line, an Ursa Exchange offer, an NFT mint, a separate land NFT, a separate house NFT, and an escrow. Each sign request is built like the game's ledger helpers and has to pass the Testnet guard. A mainnet endpoint is refused before `openSignRequest`. The Ursa Exchange screen itself is a practice swap and does not submit. The launch token is only checked for presence. It is not stored in the report.
+
+On the iPhone 11 profile the Xaman column runs every suite twice, once at Low (854×480) and once at High (1280×720). Those sizes come from the harness query for that run. Nothing writes the game's graphics default. Ultra is not loaded on either run. Each quality reports fps, frames slower than 32 ms, the slowest frame, peak heap when the browser exposes one, and whether the page crashed or reloaded. The 1 GB line is the budget for both. WebKit emulation often does not expose a JS heap. When it does not, the verdict leaves High as not established and does not call it a fit. A real iPhone 11 in Xaman is still required for that call.
 
 Real Xaman signing cannot be automated. It needs the user's phone and an approval in the Xaman app. This mock does not submit a payload and does not move funds. A real-device check in Xaman is still needed.
 

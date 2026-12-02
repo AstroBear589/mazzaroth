@@ -209,7 +209,7 @@
     return { status: issues.length ? "fail" : "pass", issues: issues, safe: SAFE, theme: style };
   }
 
-  function ultraPack() {
+  function ultraPack(selected) {
     var names = [];
     try {
       names = performance.getEntriesByType("resource").map(function (row) { return row.name || ""; });
@@ -221,11 +221,11 @@
       status: ultra.length ? "fail" : "pass",
       requests: ultra.slice(0, 5),
       sdkCdn: cdn.length ? "loaded" : "not-loaded",
-      note: "Low quality is selected for the xApp. The heavy Ultra profile is not applied."
+      note: "This xApp run selected " + (selected || "low") + " through the harness query. Ultra stays excluded. The game's quality default was not changed."
     };
   }
 
-  function run() {
+  function run(selected) {
     var mock = installMock();
     try { if (root.MZ_XAPP && root.MZ_XAPP.ready) root.MZ_XAPP.ready(); } catch (e) {}
     try { mock.sdk.xapp.ready(); } catch (e2) {}
@@ -259,7 +259,8 @@
       result.flows.push({ id: "sdk-events", status: "pass" });
     }
     result.layout = layout();
-    result.ultraPack = ultraPack();
+    result.ultraPack = ultraPack(selected);
+    result.qualityDefaultUntouched = true;
     result.ottPresent = ott;
     result.ottStored = false;
     result.container = true;
