@@ -85,6 +85,34 @@ test("bot payment and swap move test balances, and a mainnet attempt moves nothi
   assert.ok(report.balances[a].SDT < 500);
 });
 
+test("a live broadcast refuses mainnet before the faucet or a submit", async () => {
+  let fetched = false;
+  let constructed = false;
+  await assert.rejects(() => Wallet.runLive({
+    endpoint: "wss://s1.ripple.com",
+    networkId: 0,
+    fetch: () => { fetched = true; return Promise.resolve({ ok: true, json: () => Promise.resolve({}) }); },
+    xrpl: { Client: function () { constructed = true; }, Wallet: { fromSeed: function () { constructed = true; } } }
+  }), (e) => e.code === "MZ_AI_WALLET_BLOCKED");
+  await assert.rejects(() => Wallet.runLive({
+    endpoint: "wss://s2.ripple.com",
+    networkId: 1,
+    fetch: () => { fetched = true; return Promise.resolve({ ok: true, json: () => Promise.resolve({}) }); },
+    xrpl: { Client: function () { constructed = true; }, Wallet: {} }
+  }), (e) => e.code === "MZ_AI_WALLET_BLOCKED");
+  await assert.rejects(() => Wallet.runLive({
+    endpoint: Guard.CANONICAL,
+    networkId: "1",
+    fetch: () => { fetched = true; return Promise.resolve({ ok: true, json: () => Promise.resolve({}) }); },
+    xrpl: { Client: function () { constructed = true; }, Wallet: {} }
+  }), (e) => e.code === "MZ_AI_WALLET_BLOCKED");
+  assert.equal(fetched, false);
+  assert.equal(constructed, false);
+  const leaked = JSON.stringify(Guard.recent());
+  assert.equal(leaked.includes("secret"), false);
+  assert.equal(leaked.includes("sEd"), false);
+});
+
 test("a client factory refuses mainnet and a testnet server that reports another network id", async () => {
   function Fake(url) {
     this.url = url;

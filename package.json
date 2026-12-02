@@ -8,9 +8,13 @@
     "test:soak": "playwright test tests/e2e/ai-soak.spec.js --reporter=line",
     "test:feel": "node scripts/feel-report.js && node --test tests/feel/*.test.js",
     "test:feel:clips": "playwright test tests/e2e/feel-clips.spec.js --reporter=line",
+    "test:wallet": "node --test tests/ai/guard.test.js && playwright test tests/e2e/wallet-live.spec.js --reporter=line",
     "test:all": "npm run check && npm test && npm run test:soak"
   },
   "devDependencies": {
     "@playwright/test": "1.49.1"
+  },
+  "dependencies": {
+    "xrpl": "^4.4.0"
   }
 }

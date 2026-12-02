@@ -155,15 +155,38 @@
     log(text);
   }
 
+  function paintWallet(report, err) {
+    var canvas = document.getElementById("mz-ai-canvas");
+    if (!canvas || !MzAi.wallet.draw) return;
+    MzAi.wallet.draw(canvas.getContext("2d"), canvas.width, canvas.height, report, err);
+  }
+
   function runWallet() {
-    try {
-      var report = MzAi.wallet.runDemo({ seed: parseInt(flag("seed", "7"), 10) || 7 });
+    paintWallet(null, null);
+    var canvas = document.getElementById("mz-ai-canvas");
+    var recP = MzAi.record.start(canvas, { fps: 15 }).catch(function () { return null; });
+    return MzAi.wallet.runLive().then(function (report) {
+      paintWallet(report, null);
       showWallet(report, null);
-      return report;
-    } catch (e) {
+      window.__mzAiWallet = report;
+      return recP.then(function (rec) {
+        if (!rec) return report;
+        return new Promise(function (resolve) { setTimeout(resolve, 900); }).then(function () {
+          return rec.stop();
+        }).then(function (blob) {
+          return MzAi.record.blobToBase64(blob);
+        }).then(function (b64) {
+          report.clip = b64;
+          window.__mzAiWallet = report;
+          return report;
+        });
+      });
+    }).catch(function (e) {
+      paintWallet(null, e);
       showWallet(null, e);
+      window.__mzAiWallet = { ok: false, error: String(e && e.message || e), code: e && e.code || "" };
       throw e;
-    }
+    });
   }
 
   function bind() {
@@ -191,7 +214,7 @@
       });
     };
     if (wal) wal.onclick = function () {
-      try { runWallet(); } catch (e) {}
+      runWallet().catch(function () {});
     };
   }
 
@@ -429,7 +452,7 @@
       window.__mzAiSoakResult = { ok: false, matches: 0, clip: "", clipBytes: 0, pageErrors: pageErrors.slice(), summary: { incidents: [{ kind: "soak-crashed", severity: "fail", message: String(e && e.stack || e) }] } };
     });
   } else if (mzai === "wallet") {
-    try { runWallet(); } catch (e) {}
+    runWallet().catch(function () {});
   } else if (mzai === "story") {
     runStory();
   } else if (mzai === "tournament") {

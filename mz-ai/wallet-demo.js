@@ -1,7 +1,8 @@
-/* Bot-to-bot TestXRP payment and one SDT -> test RLUSD swap.
-   Balances live on an in-memory ledger that refuses to move until the guard accepts the action.
-   This build does not broadcast. A later phase can pass the same calls to guardedClientFactory.
-   AI seeds are minted here. They are not the player's mz.tw.s seed and they are not mainnet keys.
+/* Bot-to-bot TestXRP payment and one issued-currency transfer.
+   runDemo() is the in-memory guard proof: a refused mainnet call moves nothing.
+   runLive() funds two wallets from the official Testnet faucet and broadcasts.
+   Seeds stay on the wallet object until the call finishes, then they are wiped.
+   They are not written to the report, the journal, or the repo.
 */
 (function (root) {
   "use strict";
@@ -168,7 +169,193 @@
     return report;
   }
 
-  var api = { createDemo: createDemo, runDemo: runDemo, mint: mint };
+  function explorerTx(hash) {
+    if (typeof hash !== "string" || !/^[A-F0-9]{64}$/.test(hash)) throw new Error("tx hash is not a ledger hash");
+    return "https://testnet.xrpl.org/transactions/" + hash;
+  }
+
+  function stripSecrets(value) {
+    if (!value || typeof value !== "object") return value;
+    if (Array.isArray(value)) return value.map(stripSecrets);
+    var out = {};
+    Object.keys(value).forEach(function (key) {
+      if (key === "seed" || key === "secret" || key === "privateKey" || key === "master_seed" || key === "master_seed_hex") return;
+      out[key] = stripSecrets(value[key]);
+    });
+    return out;
+  }
+
+  function wipe(wallet) {
+    if (wallet) wallet.seed = "";
+  }
+
+  function xrplLib(opts) {
+    if (opts && opts.xrpl) return opts.xrpl;
+    if (typeof require === "function") {
+      try { return require("xrpl"); } catch (e) {}
+    }
+    return root.xrpl || null;
+  }
+
+  function adoptFaucet(body) {
+    var account = body && body.account;
+    var address = account && (account.classicAddress || account.address);
+    var seed = body && (body.seed || (account && account.secret));
+    if (typeof address !== "string" || typeof seed !== "string" || !seed) throw new Error("faucet response had no account");
+    var wallet = {
+      role: "ai",
+      network: "testnet",
+      mainnetSigning: false,
+      faucet: true,
+      fundedBy: Guard.FAUCET_ORIGIN,
+      address: address,
+      seed: seed,
+      fundingHash: body && body.transactionHash
+    };
+    if (body) body.seed = "";
+    if (account) account.secret = "";
+    return wallet;
+  }
+
+  function receipt(kind, hash, extra) {
+    return Object.assign({
+      ok: true,
+      kind: kind,
+      label: "TESTNET",
+      networkId: 1,
+      endpoint: Guard.CANONICAL,
+      hash: hash,
+      explorer: explorerTx(hash),
+      mainnetSigning: false,
+      broadcast: true
+    }, extra || {});
+  }
+
+  async function runLive(opts) {
+    opts = opts || {};
+    var endpoint = opts.endpoint || Guard.CANONICAL;
+    var networkId = opts.networkId == null ? Guard.TESTNET_ID : opts.networkId;
+    var doFetch = opts.fetch || (typeof fetch === "function" ? fetch : null);
+    Guard.attempt({ kind: "faucet", endpoint: Guard.FAUCET_ORIGIN + "/accounts", networkId: networkId });
+    Guard.attempt({ kind: "connect", endpoint: endpoint, networkId: networkId });
+    if (!doFetch) throw new Error("fetch is not available");
+    var lib = xrplLib(opts);
+    if (!lib || typeof lib.Client !== "function" || !lib.Wallet) throw new Error("xrpl library is not loaded");
+    var factory = Guard.guardedClientFactory(lib);
+    var client = factory(endpoint);
+    var a = null;
+    var b = null;
+    try {
+      a = await fundAccount(doFetch);
+      b = await fundAccount(doFetch);
+      await client.connect();
+      var funding = [];
+      if (a.fundingHash) funding.push(receipt("faucet", a.fundingHash, { to: a.address, amount: "1000 TestXRP" }));
+      if (b.fundingHash) funding.push(receipt("faucet", b.fundingHash, { to: b.address, amount: "1000 TestXRP" }));
+      var paid = await sendTx(client, lib, a, {
+        TransactionType: "Payment",
+        Account: a.address,
+        Destination: b.address,
+        Amount: "10000000"
+      });
+      var trust = await sendTx(client, lib, b, {
+        TransactionType: "TrustSet",
+        Account: b.address,
+        LimitAmount: { currency: "RLD", issuer: a.address, value: "1000" }
+      });
+      var moved = await sendTx(client, lib, a, {
+        TransactionType: "Payment",
+        Account: a.address,
+        Destination: b.address,
+        Amount: { currency: "RLD", issuer: a.address, value: "40" }
+      });
+      var payment = receipt("payment", paid, { from: a.address, to: b.address, amount: "10 TestXRP" });
+      var swapRec = receipt("swap", moved, {
+        account: a.address,
+        paid: "40 RLD",
+        received: "40 RLD",
+        trustSet: receipt("trustset", trust, { account: b.address })
+      });
+      return stripSecrets({
+        label: "TESTNET",
+        network: "testnet",
+        networkId: 1,
+        endpoint: client.__mzAiEndpoint,
+        broadcast: true,
+        funded: true,
+        fundedBy: Guard.FAUCET_ORIGIN,
+        wallets: [publicWallet(a), publicWallet(b)],
+        payment: payment,
+        swap: swapRec,
+        receipts: funding.concat([payment, swapRec.trustSet, swapRec])
+      });
+    } finally {
+      wipe(a);
+      wipe(b);
+      try { await client.disconnect(); } catch (e) {}
+    }
+  }
+
+  async function fundAccount(doFetch) {
+    var res = await doFetch(Guard.FAUCET_ORIGIN + "/accounts", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}"
+    });
+    if (!res || !res.ok) throw new Error("faucet " + (res && res.status));
+    var body = await res.json();
+    var wallet = adoptFaucet(body);
+    if (body && body.account) body.account.secret = "";
+    return wallet;
+  }
+
+  async function sendTx(client, lib, wallet, tx) {
+    tx.NetworkID = 1;
+    Guard.attempt({ kind: "sign", tx: tx, wallet: wallet, endpoint: client.__mzAiEndpoint, networkId: 1 });
+    delete tx.NetworkID;
+    var filled = await client.autofill(tx);
+    var ledger = await client.request({ command: "server_info" });
+    var seq = ledger && ledger.result && ledger.result.info && ledger.result.info.validated_ledger && ledger.result.info.validated_ledger.seq;
+    if (seq) filled.LastLedgerSequence = seq + 120;
+    var signer = lib.Wallet.fromSeed(wallet.seed);
+    if (signer.classicAddress !== wallet.address) throw new Error("faucet seed does not match the address");
+    var signed = signer.sign(filled);
+    var submitted = await client.submitAndWait(signed.tx_blob);
+    var result = submitted && submitted.result ? submitted.result : submitted;
+    var code = result && result.meta && result.meta.TransactionResult;
+    if (code && code !== "tesSUCCESS") throw new Error("ledger " + code);
+    var hash = (result && result.hash) || signed.hash;
+    return hash;
+  }
+
+  function draw(ctx, w, h, report, err) {
+    ctx.fillStyle = "#07051a";
+    ctx.fillRect(0, 0, w, h);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#F5B800";
+    ctx.font = "700 22px system-ui, sans-serif";
+    ctx.fillText("TESTNET", w / 2, 42);
+    ctx.fillStyle = "#fff";
+    ctx.font = "16px system-ui, sans-serif";
+    if (err) {
+      ctx.fillText(String(err.message || err).slice(0, 80), w / 2, 90);
+      return;
+    }
+    if (!report) {
+      ctx.fillText("Funding AI wallets from the Testnet faucet", w / 2, 90);
+      return;
+    }
+    var lines = ["Broadcast on XRPL Testnet"];
+    (report.receipts || []).forEach(function (row) {
+      lines.push((row.kind || "tx") + "  " + (row.explorer || ""));
+    });
+    lines.forEach(function (line, i) {
+      ctx.font = i === 0 ? "16px system-ui, sans-serif" : "13px ui-monospace, monospace";
+      ctx.fillText(line.slice(0, 92), w / 2, 88 + i * 28);
+    });
+  }
+
+  var api = { createDemo: createDemo, runDemo: runDemo, runLive: runLive, mint: mint, explorerTx: explorerTx, draw: draw };
   root.MzAi = root.MzAi || {};
   root.MzAi.wallet = api;
   if (typeof module === "object" && module.exports) module.exports = api;

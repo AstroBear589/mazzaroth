@@ -62,9 +62,15 @@
     if (wallet.role !== "ai") return fail("wallet-not-ai");
     if (wallet.network !== "testnet") return fail("wallet-not-testnet");
     if (wallet.mainnetSigning !== false) return fail("mainnet-signing-enabled");
-    if (typeof wallet.seed !== "string" || wallet.seed.indexOf(SEED_PREFIX) !== 0) return fail("seed-not-ai-testnet");
-    if (wallet.seed.length < SEED_PREFIX.length + 8) return fail("seed-not-ai-testnet");
-    if (typeof wallet.address !== "string" || wallet.address.indexOf("rAI") !== 0) return fail("address-not-ai");
+    if (typeof wallet.seed !== "string" || wallet.seed.length < 16) return fail("seed-not-ai-testnet");
+    var synthetic = wallet.seed.indexOf(SEED_PREFIX) === 0 && wallet.seed.length >= SEED_PREFIX.length + 8 && typeof wallet.address === "string" && wallet.address.indexOf("rAI") === 0;
+    var classic = typeof wallet.address === "string" && /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(wallet.address);
+    var fromFaucet = wallet.faucet === true && wallet.fundedBy === FAUCET_ORIGIN && classic && wallet.seed.indexOf(SEED_PREFIX) !== 0;
+    if (!synthetic && !fromFaucet) {
+      if (typeof wallet.address === "string" && wallet.address.indexOf("rAI") === 0) return fail("seed-not-ai-testnet");
+      if (!classic) return fail("address-not-ai");
+      return fail("seed-not-ai-testnet");
+    }
     var userSeed = "";
     try { userSeed = userSeedFn() || ""; } catch (e) { userSeed = ""; }
     if (userSeed && wallet.seed === userSeed) return fail("user-seed-refused");
@@ -85,7 +91,9 @@
     if (!ep.ok) return ep;
     var net = checkNetworkId(action.networkId);
     if (!net.ok) return net;
-    if (action.kind === "connect") return { ok: true, endpoint: ep.endpoint, networkId: TESTNET_ID, kind: "connect" };
+    if (action.kind === "connect" || action.kind === "faucet") {
+      return { ok: true, endpoint: ep.endpoint, networkId: TESTNET_ID, kind: action.kind };
+    }
     var w = checkWallet(action.wallet);
     if (!w.ok) return w;
     var tx = checkTx(action.tx);
@@ -106,7 +114,7 @@
         network: w.network || "",
         address: w.address || "",
         mainnetSigning: w.mainnetSigning,
-        seedPrefix: seed.slice(0, SEED_PREFIX.length)
+        seedStored: seed.length > 0
       }
     };
   }

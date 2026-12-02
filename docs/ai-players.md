@@ -24,7 +24,7 @@ Then open one of these:
 | `http://127.0.0.1:8080/ai-match.html?mzai=race&vs=cpu&diff=normal&bots=3` | You fly one ship. Three AI ships race the rings. |
 | `http://127.0.0.1:8080/ai-match.html?mzai=race&vs=ai&diff=hard&bots=4&record=1` | Four AI ships. The browser records the canvas. |
 | `http://127.0.0.1:8080/ai-match.html?mzai=dogfight&vs=ai&diff=legendary&bots=4&record=1` | AI dogfight. Shots are projectiles. |
-| `http://127.0.0.1:8080/ai-match.html?mzai=wallet` | Bot-to-bot TestXRP payment and one SDT to test RLUSD swap on an in-memory Testnet ledger. |
+| `http://127.0.0.1:8080/ai-match.html?mzai=wallet` | Funds two AI wallets from the official Testnet faucet, broadcasts a 10 TestXRP payment and a 40 RLD issued-currency transfer, and draws the testnet.xrpl.org links. |
 | `http://127.0.0.1:8080/?mzai=1` | Dev panel on the normal title screen. |
 | `http://127.0.0.1:8080/?mzai=pilot&diff=normal` | After you launch the game, an AI flies Ursa One by sending W A S D, arrows, Shift, and F. Esc releases it. |
 
@@ -108,13 +108,18 @@ Allowed only when all of these hold:
   - `https://faucet.altnet.rippletest.net` and paths under it, such as `/accounts`
 - Scheme is `wss:` or `https:`. Userinfo, query strings, hashes, and lookalike hosts are refused.
 - `networkId` is the number `1`. `0` (mainnet), `2` (devnet), missing, and the string `"1"` are refused.
-- The wallet has `role: "ai"`, `network: "testnet"`, `mainnetSigning: false`, an address starting with `rAI`, and a seed starting with `sAI-TESTNET-`.
+- The wallet has `role: "ai"`, `network: "testnet"`, and `mainnetSigning: false`.
+- An in-memory wallet uses an `rAI` address and an `sAI-TESTNET-` seed. A live wallet is one the official faucet just returned: `faucet: true`, `fundedBy` is `https://faucet.altnet.rippletest.net`, and the address is a classic `r` address. A family seed with neither of those is refused.
 - The seed is not the player's `localStorage` key `mz.tw.s`.
 - If the transaction carries `NetworkID`, it is `1`.
 
 `guardedClientFactory(XRPL)` builds a client only for an allowlisted URL. After `connect()` it reads `server_info`. If `network_id` is not 1 it disconnects and throws. `submitAndWait` throws if that proof is missing.
 
-The phase 1 demo does not broadcast. `runDemo()` funds two AI faucet wallets on an in-memory ledger, sends 10 TestXRP from one bot to the other, and swaps 40 test SDT for test RLUSD through a constant-product pool. Receipts are labeled `TESTNET`. Seeds are not copied into the report. A later phase can point the same `sign()` calls at `guardedClientFactory` and a real testnet faucet. Do not point them anywhere else. There is no mainnet signing flag to turn on.
+`runDemo()` is the offline proof that a refused mainnet call does not move a balance. `runLive()` is the wallet demo. It asks `https://faucet.altnet.rippletest.net/accounts` for two wallets, then broadcasts a 10 TestXRP payment and a trust line plus a 40 RLD payment. The public testnet has no SDT/RLUSD pool, so the live transfer is an issued currency with the same shape as a payment. Each receipt has `https://testnet.xrpl.org/transactions/` plus the hash. The canvas overlay draws those links, and the recording includes them. Seeds are wiped before the report is returned. They are not in the journal, the clip, or the repo. There is no mainnet signing flag to turn on.
+
+```
+npm run test:wallet
+```
 
 ## Bug harness and soak
 
@@ -257,7 +262,7 @@ Not in this phase, because each one needs its own sense of the world and the wor
 - Tournaments and online 1v1 (the room flow is for two people, not local craft).
 - Battle royale.
 - Melee 1v1 against guardians (the fight state is one bear).
-- Live testnet broadcast of the bot payment and swap, using `guardedClientFactory` and faucet-funded AI seeds. The guard is already the gate. This demo ledger does not submit.
+- A public-testnet AMM for SDT and RLUSD. The live demo issues RLD instead, because that pool is not on the public ledger.
 - Land NFT plotting and home building. Those are edit tools, not a pilot loop.
 
 The owner still chooses whether a live faucet broadcast is worth doing, and which of those modes should be the next integrator port.

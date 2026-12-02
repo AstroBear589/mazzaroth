@@ -1,0 +1,38 @@
+const { test, expect } = require("@playwright/test");
+const fs = require("fs");
+const path = require("path");
+
+const OUT = path.join(__dirname, "../../qa/wallet-reports");
+
+test("the wallet demo broadcasts on Testnet and the overlay shows explorer links", async ({ page }) => {
+  test.setTimeout(180000);
+  fs.mkdirSync(OUT, { recursive: true });
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(String(err)));
+  await page.goto("/ai-match.html?mzai=wallet");
+  await page.waitForFunction(() => window.__mzAiWallet && (window.__mzAiWallet.clip || window.__mzAiWallet.error), null, { timeout: 150000 });
+  const report = await page.evaluate(() => {
+    const row = Object.assign({}, window.__mzAiWallet);
+    delete row.clip;
+    return { report: row, clip: window.__mzAiWallet.clip || "" };
+  });
+  expect(errors, errors.join("\n")).toEqual([]);
+  expect(report.report.error || "").toBe("");
+  expect(report.report.broadcast).toBe(true);
+  expect(report.report.networkId).toBe(1);
+  expect(report.report.label).toBe("TESTNET");
+  const text = JSON.stringify(report.report);
+  expect(text.includes("seed")).toBe(false);
+  expect(text.includes("secret")).toBe(false);
+  expect(text.includes("sAI-TESTNET-")).toBe(false);
+  for (const row of report.report.receipts) {
+    expect(row.explorer).toMatch(/^https:\/\/testnet\.xrpl\.org\/transactions\/[A-F0-9]{64}$/);
+    expect(row.mainnetSigning).toBe(false);
+    expect(row.networkId).toBe(1);
+  }
+  const buf = Buffer.from(report.clip, "base64");
+  expect(buf[0]).toBe(0x1a);
+  fs.writeFileSync(path.join(OUT, "wallet-live.json"), JSON.stringify(report.report, null, 2));
+  fs.writeFileSync(path.join(OUT, "wallet-live.webm"), buf);
+  await page.screenshot({ path: path.join(OUT, "wallet-overlay.png") });
+});
