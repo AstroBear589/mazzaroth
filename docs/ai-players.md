@@ -291,6 +291,14 @@ The local room can carry the fan-out. That does not mean one game session can. F
 
 B. Heezy reads `qa/load-reports/load-report.json`. A dropped pose or a desync is an incident in the same bug report. Crossing the ledger cap is a finding in `gameSession`, not a retune.
 
+### 29-player shared match
+
+`npm run test:match29` plays one match of 29 AI clients for three minutes. 25 are headless and 4 are rendered observers. 29 is inside the existing 30-player shard, so the gate is not changed. The room is the local relay. It is Testnet-labeled and preview-only. It does not open the live Supabase project and it does not use a live slug.
+
+The match moves every client, sends chat, sets squads, knocks a client out and revives them, and disconnects then reconnects two clients. bot-1 chats. bot-5 is knocked out and revived. bot-3 and bot-8 leave and come back. `events` counts messages each client received, so one disconnect is seen by every peer still in the room. The report has per-client latency p50, p95, and p99, dropped poses, desyncs, NaN poses, tick time, and memory. Screenshots of the four observers are taken at the start, middle, and end, plus one short clip. The match clock starts after the four observers have joined.
+
+The game's own online sender is not driven. That sender is a closed-over Supabase channel created by `d2.setMode("online")` against the live project, and the pose is built from the running avatar. Putting a local stand-in in front of it means impersonating `RealtimeClient` before `game.js` loads and still getting past the title and the shard join. This match sends the same pose fields that sender builds. It does not pretend to be that call.
+
 ## Roadmap
 
 Not in this phase, because each one needs its own sense of the world and the world still has a single avatar:
