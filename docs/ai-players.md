@@ -30,7 +30,7 @@ Then open one of these:
 
 Query names:
 
-- `mzai` — `race`, `dogfight`, `melee`, `wallet`, `soak`, `story`, `tournament`, `feel`, `multi`, `pilot`, or `1` for the panel.
+- `mzai` — `race`, `dogfight`, `melee`, `wallet`, `soak`, `story`, `tournament`, `feel`, `phone`, `platform`, `multi`, `pilot`, or `1` for the panel.
 - `vs` — `ai` (everyone is CPU) or `cpu` (slot 0 is you).
 - `diff` — `easy`, `normal`, `hard`, `legendary`.
 - `bots` — AI ships. Capped at 4 on a machine with few cores or `deviceMemory <= 4`, otherwise 8.
@@ -247,6 +247,40 @@ Each row is one of:
 `performance` is a separate check. It steps a 4-ship dogfight for 180 frames and records average frame time, the slowest frame, frames slower than 32 ms, and the process heap. The heap budget is 1 GB because Low quality on a phone in the iPhone 11 class was asked to stay under that. The number is that request. It is not from a reference game, and the run is the harness process, not an iPhone 11.
 
 `observed.swingGapFrames` is the gap between two swings while attack is held. It is printed so it can be read. It is not scored against Mortal Kombat recovery, because those are different quantities.
+
+## Platform matrix
+
+Every AI suite runs on five input platforms: soak, feel, playthrough, multiplayer, and the 100-player rendered view. The command is `npm run test:phone` (the same run as `npm run test:platform`). Each report has a `summary` of pass or fail per suite, and each suite row has pass or fail for glyphs, deadzone, sensitivity, rumble, camera, and quality.
+
+The five platforms:
+
+| Platform | Browser | Input | Quality |
+| --- | --- | --- | --- |
+| iPhone 11 Pro Max | WebKit emulation, portrait and landscape, devicePixelRatio 3 | On-screen touch stick and fire. No keys. | Low. Heap budget 1 GB when the browser exposes a heap. |
+| PC | Desktop Chromium | Keyboard and mouse. | High. Ultra is not a graphics style in this build. |
+| Xbox | Desktop Chromium | Virtual gamepad, `mapping: "standard"`, id with vendor `045e`. | High. |
+| PlayStation | Desktop Chromium | Virtual gamepad, `mapping: "standard"`, id with vendor `054c` and DualSense. | High. |
+| Xaman xApp | iOS WebKit, a Xaman user agent, `xAppToken` and `xAppStyle` launch params, iPhone 11 Pro Max viewport | On-screen touch inside the xApp safe area. | Low and High, both measured. Ultra stays excluded. The game's quality default is not changed. |
+
+Pixel 5 Android emulation still runs, as a secondary profile. It is not one of the five.
+
+A virtual gamepad replaces `navigator.getGamepads`. Xbox buttons are A B X Y, LB RB LT RT, View, and Menu. PlayStation buttons are Cross, Circle, Square, Triangle, L1 R1 L2 R2, Create, and Options. Those names and the indices 0 through 15 are the remap steps in `mz-pad-ps.js`. Prompts and the training line use the same glyph table as `game.js` (`Mm`): Xbox letters, or PlayStation Cross, Circle, Square, Triangle, L2, Create, and Options. The phone HUD keeps the on-screen letters A X B Y LT RT, which is what the touch buttons in the client show.
+
+The stick deadzone checked on the pads is the game's radial curve, `XH = 0.16` in `Vq`. A stick inside that radius reads as zero. Mouse and look sensitivity is the 0.3 to 3 slider, default 1, with the Gaming PC preset on the desktop and the Touch preset on the phone. The pads do not have a second sensitivity slider. Past the deadzone, stick magnitude is rescaled toward full deflection. Rumble is `vibrationActuator.playEffect("dual-rumble")` with both `weakMagnitude` and `strongMagnitude`. Keyboard and touch rows mark rumble not-applicable. Adaptive triggers are not part of this check. Camera feel is the chase ease (rate 5): 200 ms to close 63 percent of an offset, plus a look response for the mouse or the right stick.
+
+Failures use the same incident shape as the soak harness. Each project writes `qa/platform-<profile>.json`.
+
+The safe insets in that emulation are the test container's own insets, 47 px on top and 34 px on the bottom. They are not a number published by Xaman. Controls have to sit inside that box.
+
+The Xaman column is a mocked xApp WebView. It installs `xumm.xapp` and `ReactNativeWebView` with the commands the game already posts: `ready`, `close`, `openSignRequest`, plus payload resolved, payload rejected, and the theme from `xAppStyle`. The AI playthrough runs on the touch controls. The wallet rows are sign-in, payment, a trust line, an Ursa Exchange offer, an NFT mint, a separate land NFT, a separate house NFT, and an escrow. Each sign request is built like the game's ledger helpers and has to pass the Testnet guard. A mainnet endpoint is refused before `openSignRequest`. The Ursa Exchange screen itself is a practice swap and does not submit. The launch token is only checked for presence. It is not stored in the report.
+
+On the iPhone 11 profile the Xaman column runs every suite twice, once at Low (854×480) and once at High (1280×720). Those sizes come from the harness query for that run. Nothing writes the game's graphics default. Ultra is not loaded on either run. Each quality reports fps, frames slower than 32 ms, the slowest frame, peak heap when the browser exposes one, and whether the page crashed or reloaded. The 1 GB line is the budget for both. WebKit emulation often does not expose a JS heap. When it does not, the verdict leaves High as not established and does not call it a fit. A real iPhone 11 in Xaman is still required for that call.
+
+Real Xaman signing cannot be automated. It needs the user's phone and an approval in the Xaman app. This mock does not submit a payload and does not move funds. A real-device check in Xaman is still needed.
+
+This is emulation, and the gamepads and the xApp SDK are virtual. They are not a physical iPhone, a physical Xbox controller, a physical PlayStation controller, or the Xaman app on a phone. A spot check on the real hardware is still recommended. The report text says that, and so does this section.
+
+The multiplayer row is the local AI dogfight. It does not open the live Supabase socket. The 100-player row draws 100 markers and moves them from that platform's input. It does not raise the game's shard cap. WebKit does not expose `performance.memory`, so an iPhone row says `memoryStatus: "not-exposed"` unless a heap was actually readable. A measured iPhone heap over 1 GB fails.
 
 ## Multiplayer
 

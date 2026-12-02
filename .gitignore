@@ -2,6 +2,8 @@
 node_modules/
 qa/ai-reports/
 qa/feel-reports/
+qa/phone-*.json
+qa/platform-*.json
 qa/multi-reports/
 qa/load-reports/
 playwright-report/
