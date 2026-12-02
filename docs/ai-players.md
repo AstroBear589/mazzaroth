@@ -275,6 +275,20 @@ These are in the client and are not driven from this suite, because they are not
 
 Ring races and weapon ids are not in the online pose packet. The report marks them `not-in-mode` instead of inventing them. Split-screen has no chat, squad, or network sync, because both players are on one machine.
 
+### Load ramp
+
+`npm run test:load` ramps one local room through 10, 25, 50, and 100 clients. Four of them are rendered observers. The rest are headless and only exchange the pose packet. `npm run test:load:view` opens four browser views of a 25-player session, which is still inside one ledger.
+
+The client's own gates, read from `game.js` and not changed here:
+
+- One ledger shard holds 30 players (`pe`). A full shard is left and the next of 200 shards (`Ke`) is opened. Different shards do not share poses.
+- A nearby co-op room holds 4.
+- The realtime client is created with `eventsPerSecond` 30. A moving client sends a pose about every 45 ms, which is under that send cap.
+
+The local room can carry the fan-out. That does not mean one game session can. Fifty players are two shards. One hundred are four. A nearby room is full before the first rung. One shared session of 100 would need the 30-player gate raised and a fan-out this client does not have. This suite does not build that.
+
+B. Heezy reads `qa/load-reports/load-report.json`. A dropped pose or a desync is an incident in the same bug report. Crossing the ledger cap is a finding in `gameSession`, not a retune.
+
 ## Roadmap
 
 Not in this phase, because each one needs its own sense of the world and the world still has a single avatar:
