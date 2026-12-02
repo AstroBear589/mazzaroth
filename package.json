@@ -1,0 +1,14 @@
+{
+  "name": "mazzaroth-ai-players",
+  "private": true,
+  "description": "AI pilots, testnet wallet guard, and the match soak harness for The Mazzaroth.",
+  "scripts": {
+    "check": "node scripts/check-ai.js",
+    "test": "node --test tests/ai/*.test.js",
+    "test:soak": "playwright test tests/e2e/ai-soak.spec.js --reporter=line",
+    "test:all": "npm run check && npm test && npm run test:soak"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1"
+  }
+}
