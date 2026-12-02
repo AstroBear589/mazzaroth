@@ -18,6 +18,7 @@
     '<a href="ai-match.html?mzai=tournament&players=8&kind=single">AI bracket</a>' +
     '<a href="ai-match.html?mzai=story">Story playthrough</a>' +
     '<a href="ai-match.html?mzai=wallet">Testnet wallet demo</a>' +
+    '<a href="ai-multi.html?mzai=multi&id=a">Local multiplayer room</a>' +
     '<button type="button" id="mz-ai-pilot">Pilot Ursa One</button>' +
     '<p id="mz-ai-status"></p>';
   document.body.appendChild(panel);

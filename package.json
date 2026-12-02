@@ -8,6 +8,10 @@
     "test:soak": "playwright test tests/e2e/ai-soak.spec.js --reporter=line",
     "test:feel": "node scripts/feel-report.js && node --test tests/feel/*.test.js",
     "test:feel:clips": "playwright test tests/e2e/feel-clips.spec.js --reporter=line",
+    "test:multi": "node scripts/multi-report.js && node --test tests/ai/multi.test.js",
+    "test:multi:clients": "playwright test tests/e2e/ai-multi.spec.js --reporter=line",
+    "test:load": "node scripts/load-report.js && node --test tests/ai/load.test.js",
+    "test:load:view": "playwright test tests/e2e/ai-load.spec.js --reporter=line",
     "test:all": "npm run check && npm test && npm run test:soak"
   },
   "devDependencies": {
