@@ -2,6 +2,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createMatch } = require("../../mz-ai/match.js");
 const View = require("../../mz-ai/view.js");
+const Brain = require("../../mz-ai/brain.js");
+const Diff = require("../../mz-ai/difficulty.js");
 const fs = require("fs");
 
 test("every difficulty finishes a ring race", () => {
@@ -39,6 +41,86 @@ test("a dogfight ends and pilots do not spin in place", () => {
     }
   }
   assert.ok(speed / samples > 45, "average speed " + (speed / samples).toFixed(1));
+});
+
+test("easy dogfights engage, and a held range does not stay one circle", () => {
+  assert.equal(Diff.TIERS.easy.reaction, 0.48);
+  assert.equal(Diff.TIERS.easy.decision, 0.42);
+  const easy = createMatch({ mode: "dogfight", seed: 4, difficulty: "easy", bots: 2, maxTime: 20, harness: false });
+  let near = 1e9;
+  while (easy.t < 16 && easy.world.crafts.filter((c) => c.alive).length > 1) {
+    easy.step(1 / 30, null);
+    const a = easy.world.crafts[0];
+    const b = easy.world.crafts[1];
+    if (a.alive && b.alive) near = Math.min(near, Math.hypot(a.pos.x - b.pos.x, a.pos.y - b.pos.y, a.pos.z - b.pos.z));
+  }
+  assert.ok(easy.world.stats.fired > 0, "easy fired " + easy.world.stats.fired);
+  assert.ok(near < 140, "closest " + near.toFixed(1));
+
+  const crowd = createMatch({ mode: "dogfight", seed: 9, difficulty: "normal", bots: 4, maxTime: 24, harness: false });
+  const span = [];
+  while (crowd.t < 18 && crowd.world.crafts.filter((c) => c.alive).length > 1) {
+    crowd.step(1 / 30, null);
+    if (crowd.t < 4) continue;
+    const a = crowd.world.crafts[0];
+    const b = crowd.world.crafts[1];
+    if (a.alive && b.alive) span.push(Math.hypot(a.pos.x - b.pos.x, a.pos.y - b.pos.y, a.pos.z - b.pos.z));
+  }
+  const lo = Math.min.apply(null, span);
+  const hi = Math.max.apply(null, span);
+  assert.ok(hi - lo > 40, "range span " + (hi - lo).toFixed(1));
+});
+
+test("dogfight hit rates stay in the tier bands", () => {
+  const seeds = [1, 2, 3, 4, 5, 7, 9, 11];
+  const bands = {
+    easy: [15, 28],
+    normal: [26, 40],
+    hard: [34, 48],
+    legendary: [30, 50]
+  };
+  for (const diff of Object.keys(bands)) {
+    let fired = 0;
+    let hits = 0;
+    for (const seed of seeds) {
+      const fight = createMatch({ mode: "dogfight", seed: seed, difficulty: diff, bots: 4, maxTime: 45, harness: false }).run(45);
+      assert.ok(fight.players <= 10);
+      fired += fight.stats.fired;
+      hits += fight.stats.hits;
+    }
+    const rate = 100 * hits / fired;
+    assert.ok(rate >= bands[diff][0] && rate <= bands[diff][1], diff + " " + rate.toFixed(1) + "% from " + hits + "/" + fired);
+  }
+});
+
+test("a pilot that has not moved for 8 seconds is told to leave", () => {
+  const brain = Brain.createBrain("normal", function () { return 0.2; });
+  const ctx = {
+    now: 0,
+    mode: "dogfight",
+    self: {
+      pos: { x: 0, y: 90, z: 0 },
+      vel: { x: 0, y: 0, z: 0 },
+      yaw: 0,
+      pitch: 0,
+      hp: 100,
+      alive: true,
+      index: 0
+    },
+    enemyPos: { x: 180, y: 90, z: 0 },
+    enemyVel: { x: 0, y: 0, z: 0 },
+    enemyDist: 180,
+    shotSpeed: 980
+  };
+  let last = null;
+  for (let t = 0; t <= 8.4; t += 1 / 20) {
+    ctx.now = t;
+    last = brain.decide(ctx);
+  }
+  assert.equal(last.forward, 1);
+  assert.equal(last.brake, 0);
+  assert.equal(last.boost, 1);
+  assert.ok(Math.abs(last.stickYaw) > 0.5);
 });
 
 test("a timeout is not a finish", () => {

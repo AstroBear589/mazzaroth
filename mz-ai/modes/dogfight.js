@@ -6,9 +6,11 @@
   var Phys = (typeof require === "function" && typeof module === "object") ? require("../physics.js") : root.MzAi.physics;
   var Teams = (typeof require === "function" && typeof module === "object") ? require("../teams.js") : root.MzAi.teams;
   var Vec = (typeof require === "function" && typeof module === "object") ? require("../vec.js") : root.MzAi.vec;
+  var Util = (typeof require === "function" && typeof module === "object") ? require("../util.js") : root.MzAi.util;
 
   var COLORS = ["#7fd8ff", "#F5B800", "#ff7a8a", "#8dffb0", "#d2a6ff", "#ffb07a", "#9ad0ff", "#ffe08a"];
   var SHOT = 980;
+  var SPREAD = { easy: 0.32, normal: 0.145, hard: 0.11, legendary: 0.11 };
 
   function create(opts) {
     opts = opts || {};
@@ -32,7 +34,10 @@
       }));
     }
     var shots = [];
+    var shotRng = Util.mulberry32(((opts.seed || 1) ^ 0x5a17) >>> 0);
     var stats = { fired: 0, hits: 0, damage: 0, friendlySkipped: 0, kills: {}, teams: {} };
+    var easyRound = opts.difficulty === "easy";
+    var age = 0;
     return {
       id: "dogfight",
       rings: [],
@@ -68,13 +73,15 @@
         };
       },
       after: function (dt, inputs) {
+        age += dt;
         inputs = inputs || [];
         for (var i = 0; i < crafts.length; i++) {
           var c = crafts[i];
           if (c.cool > 0) c.cool -= dt;
           var inp = inputs[i];
           if (!c.alive || !inp || !inp.fire || c.cool > 0) continue;
-          var nose = Phys.forward(c.yaw, c.pitch);
+          var spread = SPREAD[c.tier] || SPREAD.normal;
+          var nose = Phys.forward(c.yaw + Util.gauss(shotRng) * spread, c.pitch + Util.gauss(shotRng) * spread * 0.6);
           shots.push({
             pos: Vec.add(c.pos, Vec.scale(nose, 14)),
             vel: Vec.add(Vec.scale(nose, SHOT), Vec.scale(c.vel, 0.35)),
@@ -117,10 +124,18 @@
         }
       },
       over: function () {
-        if (this.format === "teams2" || this.format === "teams3") return Teams.aliveTeams(crafts) <= 1;
-        var alive = 0;
-        for (var i = 0; i < crafts.length; i++) if (crafts[i].alive) alive++;
-        return alive <= 1;
+        var ended = false;
+        if (this.format === "teams2" || this.format === "teams3") ended = Teams.aliveTeams(crafts) <= 1;
+        else {
+          var alive = 0;
+          for (var i = 0; i < crafts.length; i++) if (crafts[i].alive) alive++;
+          ended = alive <= 1;
+        }
+        if (!ended && easyRound && age >= 300) {
+          this.roundClock = true;
+          return true;
+        }
+        return ended;
       },
       leader: function () {
         var best = null;

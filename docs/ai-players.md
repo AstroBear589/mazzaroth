@@ -79,6 +79,12 @@ Each tier is four numbers. Nobody gets a faster cap.
 - **Decision** is the chance of boosting when lined up, and of firing when the nose is on the target.
 - **Lookahead** is how far along the next ring the aim point sits. It stays inside the ring, so a pilot still has to fly through it. In a dogfight it is how far ahead of the target the pilot aims.
 
+A dogfight that holds one distance for a couple of seconds is sitting on the turn circle. The pilot then brakes and cuts inside, reverses, or extends, so the range has to change. Easy still uses its own numbers. It chases the enemy it can see now, and the large aim error keeps the shots poor. A pilot that has not moved 20 units in 8 seconds is told to boost out. The four difficulty numbers are unchanged. The soak's frame sample uses 10 pilots. If the browser closes before the soak publishes a result, the harness writes `browser-closed.json` and still fails. That close was not forced.
+
+Shots wait until the nose has held the lead for a short beat: easy 0.18 s, normal 0.14 s, hard 0.10 s, legendary 0.08 s. The shot then leaves with a tier spread, so a lined-up nose is not a certain hit. On a phone that beat is several frames, not the same frame as the lock. A 4-pilot sample, eight seeds, 45 seconds each, measured easy 23%, normal 35%, hard 41%, and legendary 43%. Legendary stays under 50%. An easy dogfight that is still going at 300 seconds ends then. The winner is the living pilot with the most health. The shot spread and the other three tiers are unchanged.
+
+A light melee swing does not connect on the press. It winds up for 7 frames, about 115 ms at 60 fps, and the spectator draws that arc. Five frames would miss the published 7-frame target, and 115 ms is the light that was asked for.
+
 Edit `mz-ai/difficulty.js` and re-run `npm test`. Legendary is a parameter set, not a trained model.
 
 ### Add AI to another mode

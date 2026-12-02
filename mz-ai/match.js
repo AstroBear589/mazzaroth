@@ -60,7 +60,8 @@
       human: human,
       humanSlot: 0,
       rings: opts.rings || (n > 8 ? 6 : 10),
-      guardian: !!opts.guardian
+      guardian: !!opts.guardian,
+      difficulty: typeof opts.difficulty === "string" ? opts.difficulty : ""
     });
     var seats = Teams.assign(n, format);
     var looks = Loads.deal(n, seed);
@@ -81,6 +82,8 @@
       if (human && i === 0) diff = Diff.get("normal");
       diffs.push(diff);
       brains.push((human && i === 0) ? null : Brain.createBrain(diff, Util.mulberry32(seed + 1000 + i * 17)));
+      mode.crafts[i].tier = diff.id;
+      mode.crafts[i].aimError = diff.aimError;
     }
     var diffLabel = opts.mix ? "mixed" : (opts.difficulty || "normal");
     var harness = opts.harness === false ? null : Harness.createHarness({
@@ -240,6 +243,7 @@
           finished: this.finished,
           completed: !!this.completed,
           timedOut: !!(this.finished && !this.completed),
+          roundClock: !!mode.roundClock,
           format: format,
           players: n,
           stats: mode.stats || null,

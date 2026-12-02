@@ -339,7 +339,7 @@
     }
     var fpsFrames = [];
     var fpsLast = performance.now();
-    var fpsMatch = MzAi.match.createMatch({ mode: "dogfight", players: 12, seed: base + 5, difficulty: "normal", maxTime: 4 });
+    var fpsMatch = MzAi.match.createMatch({ mode: "dogfight", players: 10, seed: base + 5, difficulty: "normal", maxTime: 4 });
     await new Promise(function (resolve) {
       function tick(now) {
         var dt = Math.min(0.05, (now - fpsLast) / 1000 || 0.016);
