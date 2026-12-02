@@ -30,7 +30,7 @@ Then open one of these:
 
 Query names:
 
-- `mzai` — `race`, `dogfight`, `melee`, `wallet`, `soak`, `story`, `tournament`, `feel`, `pilot`, or `1` for the panel.
+- `mzai` — `race`, `dogfight`, `melee`, `wallet`, `soak`, `story`, `tournament`, `feel`, `multi`, `pilot`, or `1` for the panel.
 - `vs` — `ai` (everyone is CPU) or `cpu` (slot 0 is you).
 - `diff` — `easy`, `normal`, `hard`, `legendary`.
 - `bots` — AI ships. Capped at 4 on a machine with few cores or `deviceMemory <= 4`, otherwise 8.
@@ -248,13 +248,40 @@ Each row is one of:
 
 `observed.swingGapFrames` is the gap between two swings while attack is held. It is printed so it can be read. It is not scored against Mortal Kombat recovery, because those are different quantities.
 
+## Multiplayer
+
+This client already has three multiplayer modes. The harness plays those. It does not add a fourth.
+
+- **Online.** `d2.setMode("online")`. Poses, chat, squads, voice, pets, and respawn go through the game's realtime client.
+- **Split-screen.** `d2.setMode("split")`. A second body, a second camera, and a second HUD share one machine. Player 2 uses a second controller or a second keyboard.
+- **Co-op.** A nearby room whose kind is `coop` (`nearBegin`, `nearJoin`). Battle is the versus kind of that same room, not another mode.
+
+The game's online mode dials its Supabase project. This suite does not open that socket and does not write a presence there. `npm run test:multi` runs two AI clients in one process on a local room. They exchange the pose packet the game already sends: position, facing, ship or foot, health, the ko flag, and the pet id and level when a pet is out. `npm run test:multi:clients` opens two browser contexts against that same local room.
+
+A failure uses the same bug report as a single-player soak. Each incident has the mode, a device profile (the iPhone 11 Low budget), repro steps, a replay, and, from the browser run, a clip. G. Beezy fixes the game. B. Heezy reads `qa/multi-reports/multi-report.json` and triages the incidents.
+
+```
+npm run test:multi
+npm run test:multi:clients
+```
+
+`test:multi` exits non-zero when a real incident is filed. One desync is stored under `pipelineSample` so the report shape is visible. That sample is not a live bug.
+
+These are in the client and are not driven from this suite, because they are not room functions and the Web3 screens stay untouched:
+
+- The phone menu.
+- The practice DEX.
+- The live wallet connect button. The room can show a TestXRP chip. The harness runs the in-memory Testnet payment and swap instead, and it does not broadcast.
+
+Ring races and weapon ids are not in the online pose packet. The report marks them `not-in-mode` instead of inventing them. Split-screen has no chat, squad, or network sync, because both players are on one machine.
+
 ## Roadmap
 
 Not in this phase, because each one needs its own sense of the world and the world still has a single avatar:
 
 - Swimming, deep diving, and swim races (foot and water state, one body).
 - Hoverboard races (the board step is separate from the ship step, and it is still one rider).
-- Tournaments and online 1v1 (the room flow is for two people, not local craft).
+- A second, network-backed split-screen. The 2P match in this client is local.
 - Battle royale.
 - Melee 1v1 against guardians (the fight state is one bear).
 - Live testnet broadcast of the bot payment and swap, using `guardedClientFactory` and faucet-funded AI seeds. The guard is already the gate. This demo ledger does not submit.

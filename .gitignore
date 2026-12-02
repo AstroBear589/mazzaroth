@@ -2,6 +2,7 @@
 node_modules/
 qa/ai-reports/
 qa/feel-reports/
+qa/multi-reports/
 playwright-report/
 test-results/
 blob-report/
