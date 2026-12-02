@@ -2,7 +2,10 @@
 node_modules/
 qa/ai-reports/
 qa/feel-reports/
+qa/multi-reports/
+qa/load-reports/
 playwright-report/
+.ai-e2e-port
 test-results/
 blob-report/
 .env

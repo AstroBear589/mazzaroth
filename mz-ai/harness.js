@@ -40,7 +40,8 @@
     var meta = {
       mode: opts.mode || "",
       seed: opts.seed == null ? 0 : opts.seed,
-      difficulty: opts.difficulty || ""
+      difficulty: opts.difficulty || "",
+      deviceProfile: opts.deviceProfile || null
     };
 
     function note(kind, severity, message, extra) {
@@ -62,7 +63,9 @@
         craftId: craft,
         gameState: extra && extra.gameState ? extra.gameState : null,
         replay: replay.dump(),
-        recording: extra && extra.recording ? extra.recording : null
+        recording: extra && extra.recording ? extra.recording : null,
+        repro: extra && extra.repro ? extra.repro.slice() : [],
+        deviceProfile: (extra && extra.deviceProfile) || meta.deviceProfile || null
       };
       incidents.push(inc);
       return inc;
