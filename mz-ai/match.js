@@ -60,7 +60,8 @@
       human: human,
       humanSlot: 0,
       rings: opts.rings || (n > 8 ? 6 : 10),
-      guardian: !!opts.guardian
+      guardian: !!opts.guardian,
+      difficulty: typeof opts.difficulty === "string" ? opts.difficulty : ""
     });
     var seats = Teams.assign(n, format);
     var looks = Loads.deal(n, seed);
@@ -242,6 +243,7 @@
           finished: this.finished,
           completed: !!this.completed,
           timedOut: !!(this.finished && !this.completed),
+          roundClock: !!mode.roundClock,
           format: format,
           players: n,
           stats: mode.stats || null,

@@ -36,6 +36,8 @@
     var shots = [];
     var shotRng = Util.mulberry32(((opts.seed || 1) ^ 0x5a17) >>> 0);
     var stats = { fired: 0, hits: 0, damage: 0, friendlySkipped: 0, kills: {}, teams: {} };
+    var easyRound = opts.difficulty === "easy";
+    var age = 0;
     return {
       id: "dogfight",
       rings: [],
@@ -71,6 +73,7 @@
         };
       },
       after: function (dt, inputs) {
+        age += dt;
         inputs = inputs || [];
         for (var i = 0; i < crafts.length; i++) {
           var c = crafts[i];
@@ -121,10 +124,18 @@
         }
       },
       over: function () {
-        if (this.format === "teams2" || this.format === "teams3") return Teams.aliveTeams(crafts) <= 1;
-        var alive = 0;
-        for (var i = 0; i < crafts.length; i++) if (crafts[i].alive) alive++;
-        return alive <= 1;
+        var ended = false;
+        if (this.format === "teams2" || this.format === "teams3") ended = Teams.aliveTeams(crafts) <= 1;
+        else {
+          var alive = 0;
+          for (var i = 0; i < crafts.length; i++) if (crafts[i].alive) alive++;
+          ended = alive <= 1;
+        }
+        if (!ended && easyRound && age >= 300) {
+          this.roundClock = true;
+          return true;
+        }
+        return ended;
       },
       leader: function () {
         var best = null;
