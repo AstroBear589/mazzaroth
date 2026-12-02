@@ -2,7 +2,7 @@
 const http = require("http");
 const multi = require("../mz-ai/multi.js");
 
-const port = Number(process.env.MP_RELAY_PORT || 9876);
+const port = process.env.MP_RELAY_PORT ? Number(process.env.MP_RELAY_PORT) : 0;
 const room = multi.createRoom({ latencyMs: 80 });
 
 const server = http.createServer(function (req, res) {
@@ -33,4 +33,6 @@ const server = http.createServer(function (req, res) {
   });
 });
 
-server.listen(port, "127.0.0.1");
+server.listen(port, "127.0.0.1", function () {
+  if (!process.env.MP_RELAY_PORT) process.stdout.write(String(server.address().port) + "\n");
+});

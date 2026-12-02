@@ -113,6 +113,8 @@
     return Math.sqrt(dx * dx + dy * dy + dz * dz);
   }
 
+  var INBOX_CAP = 256;
+
   function createRoom(opts) {
     opts = opts || {};
     var latency = opts.latencyMs == null ? 80 : opts.latencyMs;
@@ -121,19 +123,36 @@
     var queue = [];
     var chat = [];
 
+    function boundQueue(to) {
+      var pending = 0;
+      var i;
+      for (i = 0; i < queue.length; i++) if (queue[i].to === to) pending++;
+      while (pending >= INBOX_CAP) {
+        for (i = 0; i < queue.length; i++) {
+          if (queue[i].to === to) { queue.splice(i, 1); pending--; break; }
+        }
+      }
+    }
+
+    function deliver(id, msg) {
+      var m = members[id];
+      if (!m || !m.connected) return;
+      m.inbox.push(msg);
+      if (m.inbox.length > INBOX_CAP) m.inbox.splice(0, m.inbox.length - INBOX_CAP);
+    }
+
     function flush() {
       var rest = [];
       for (var i = 0; i < queue.length; i++) {
         var item = queue[i];
-        if (item.at <= now) {
-          var m = members[item.to];
-          if (m && m.connected) m.inbox.push(item.msg);
-        } else rest.push(item);
+        if (item.at <= now) deliver(item.to, item.msg);
+        else rest.push(item);
       }
       queue = rest;
     }
 
     function send(to, msg) {
+      boundQueue(to);
       queue.push({ at: now + latency, to: to, msg: msg });
     }
 
@@ -223,7 +242,11 @@
   }
 
   function applyPose(prev, pose, dt) {
-    if (!prev) return null;
+    var point = pose && pose.p;
+    if (!point || point.length < 3 || !isFinite(point[0]) || !isFinite(point[1]) || !isFinite(point[2])) {
+      return { nan: true, moved: NaN, budget: 0 };
+    }
+    if (!prev || !prev.p) return null;
     var moved = dist(prev.p, pose.p);
     var speed = pose.m === "ship" ? Phys.CAP : 16;
     var budget = speed * Math.max(dt, 0.05) * 1.85 + 8;
@@ -278,7 +301,14 @@
           if (latency == null && msg.sentAt != null) latency = now - msg.sentAt;
           var dt = seen.poseAt ? (now - seen.poseAt) / 1000 : 0.05;
           var bad = applyPose(seen.pose, msg.pose, dt);
-          if (bad && !opts.expectDesync) {
+          if (bad && bad.nan) {
+            harness.note("nan", "fail", peer + " sent a pose that is not a finite position", {
+              craftId: peer,
+              deviceProfile: PROFILE,
+              repro: repro(["Watch the peer pose.", "A NaN coordinate is not a position."]),
+              gameState: { pose: msg.pose }
+            });
+          } else if (bad && !opts.expectDesync) {
             harness.note("desync", "fail", peer + " jumped " + bad.moved.toFixed(1) + " between snapshots", {
               craftId: peer,
               deviceProfile: PROFILE,
@@ -296,26 +326,34 @@
       }
     }
 
-    function send(msg) {
-      var out = transport.send(msg);
-      return Promise.resolve(out).then(function (box) {
-        if (box && box.inbox) take(box, box.now || 0);
-        return box;
-      });
+    function finish() {
+      return { harness: harness, got: got, latencyMs: latency, profile: PROFILE };
     }
 
-    return send({ op: "join", id: id, name: opts.name || id }).then(function () {
+    function send(msg) {
+      var out = transport.send(msg);
+      if (out && typeof out.then === "function") {
+        return out.then(function (box) {
+          if (box && box.inbox) take(box, box.now || 0);
+          return box;
+        });
+      }
+      if (out && out.inbox) take(out, out.now || 0);
+      return out;
+    }
+
+    if (opts.sync) {
+      send({ op: "join", id: id, name: opts.name || id });
+      send({ op: "step", id: id, ms: 100 });
+      send({ op: "pull", id: id });
+      return finish();
+    }
+
+    return Promise.resolve(send({ op: "join", id: id, name: opts.name || id })).then(function () {
       return send({ op: "step", id: id, ms: 100 });
     }).then(function () {
       return send({ op: "pull", id: id });
-    }).then(function () {
-      return {
-        harness: harness,
-        got: got,
-        latencyMs: latency,
-        profile: PROFILE
-      };
-    });
+    }).then(function () { return finish(); });
   }
 
   function scriptedRoom(opts) {
@@ -427,31 +465,27 @@
     };
   }
 
-  function splitPass() {
-    var a = Phys.createCraft({ id: "p1", pos: { x: 0, y: 0, z: 0 }, yaw: 0 });
-    var b = Phys.createCraft({ id: "p2", pos: { x: 4, y: 0, z: 0 }, yaw: 0 });
-    var left = Phys.blankInput();
-    var right = Phys.blankInput();
-    left.forward = 1;
-    right.forward = 1;
-    right.stickYaw = 1;
-    var dt = 1 / 60;
-    for (var i = 0; i < 30; i++) {
-      Phys.integrateFoot(a, left, dt, { floorY: 0 });
-      Phys.integrateFoot(b, right, dt, { floorY: 0 });
-    }
-    return {
-      p1: [a.pos.x, a.pos.y, a.pos.z],
-      p2: [b.pos.x, b.pos.y, b.pos.z],
-      separated: Math.abs(a.pos.x - b.pos.x) + Math.abs(a.pos.z - b.pos.z) > 1
+  function watchPlay() {
+    var room = createRoom({ latencyMs: 80 });
+    var transport = {
+      send: function (msg) {
+        if (msg.op === "join") room.handle({ op: "join", id: "b", name: "B" });
+        if (msg.op === "step") {
+          room.handle({ op: "pose", id: "b", pose: poseOf("ship", [0, 90, 0], { i: "b", n: "B" }) });
+          room.handle({ op: "pose", id: "b", pose: poseOf("ship", [10, 90, 2], { i: "b", n: "B" }) });
+        }
+        return room.handle(msg);
+      }
     };
+    return play(transport, { id: "a", peer: "b", mode: "online", sync: true });
   }
 
   function run() {
     var online = scriptedRoom({ mode: "online", fault: "desync" });
     var coop = scriptedRoom({ mode: "coop" });
-    var split = splitPass();
-    var incidents = online.incidents.concat(coop.incidents);
+    var watched = watchPlay();
+    var playIncidents = watched.harness.incidents();
+    var incidents = online.incidents.concat(coop.incidents).concat(playIncidents);
     var real = incidents.filter(function (row) {
       return row.kind !== "desync";
     });
@@ -482,17 +516,26 @@
         disconnect: coop.disconnect,
         reconnect: coop.reconnect
       },
-      split: split,
+      split: {
+        note: "Whether player 1 ignores player 2 is checked in the browser, against d2.splitStart and d2.p2Input. The local craft step below is not that check.",
+        gameFunctions: ["d2.splitStart", "d2.p2Input"]
+      },
+      play: {
+        checked: true,
+        desync: playIncidents.filter(function (row) { return row.kind === "desync" || row.kind === "nan"; }).length
+      },
       pipelineSample: online.incidents.filter(function (row) { return row.kind === "desync"; }),
       incidents: real,
-      ok: real.length === 0 && coop.ok
+      ok: real.length === 0 && coop.ok && playIncidents.length === 0
     };
   }
 
   var api = {
     PROFILE: PROFILE,
     MODES: MODES,
+    INBOX_CAP: INBOX_CAP,
     createRoom: createRoom,
+    applyPose: applyPose,
     play: play,
     run: run,
     poseOf: poseOf

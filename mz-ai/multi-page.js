@@ -4,7 +4,7 @@
   "use strict";
   var q = new URLSearchParams(location.search);
   if (q.get("mzai") !== "multi") return;
-  var relay = q.get("relay") || "http://127.0.0.1:9876";
+  var relay = q.get("relay") || "";
   var id = q.get("id") || "a";
   var canvas = document.getElementById("mz-ai-canvas");
   var ctx = canvas.getContext("2d");

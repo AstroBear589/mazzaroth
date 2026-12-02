@@ -39,7 +39,7 @@
     var rec = new MediaRecorder(stream, recOpts);
     var chunks = [];
     rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-    rec.start(1000);
+    rec.start(200);
     function blob() { return new Blob(chunks, { type: rec.mimeType || mime || "video/webm" }); }
     function stopTracks() { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
     return Promise.resolve({

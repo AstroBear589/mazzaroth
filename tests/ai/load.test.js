@@ -29,10 +29,21 @@ test("the ramp keeps the client's ledger cap and does not open a live socket", (
     assert.equal(row.rendered, 4);
     assert.equal(row.headless, row.players - 4);
     assert.equal(row.missingClients, 0);
+    assert.equal(row.drops, 0);
     assert.equal(row.desync, 0);
+    assert.equal(row.nan, 0);
     assert.equal(row.disconnects, 0);
     assert.equal(row.delivered, row.players * (row.players - 1));
     assert.equal(row.latencyMs, 80);
+    assert.equal(row.latency.p50, 80);
+    assert.equal(row.latency.p95, 80);
+    assert.equal(row.latency.p99, 80);
+    assert.equal(row.perClient.length, row.players);
+    assert.equal(row.perClient[0].drops, 0);
+    assert.equal(row.perClient[0].desync, 0);
+    assert.equal(row.perClient[0].nan, 0);
+    assert.equal(typeof row.memoryBytes, "number");
+    assert.equal(row.memoryBytes, row.heapBytes);
     assert.equal(row.heapStatus, "pass");
   }
 });

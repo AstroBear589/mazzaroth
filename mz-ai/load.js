@@ -7,7 +7,6 @@
   "use strict";
   var Multi = (typeof require === "function" && typeof module === "object") ? require("./multi.js") : root.MzAi.multi;
   var Harness = (typeof require === "function" && typeof module === "object") ? require("./harness.js") : root.MzAi.harness;
-  var Phys = (typeof require === "function" && typeof module === "object") ? require("./physics.js") : root.MzAi.physics;
 
   var COUNTS = [10, 25, 50, 100];
   var RENDERED = 4;
@@ -31,6 +30,13 @@
   function heapBytes() {
     if (typeof process !== "undefined" && process.memoryUsage) return process.memoryUsage().heapUsed;
     return 0;
+  }
+
+  function percentile(values, p) {
+    if (!values.length) return null;
+    var sorted = values.slice().sort(function (a, b) { return a - b; });
+    var idx = Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1));
+    return sorted[idx];
   }
 
   function dist(a, b) {
@@ -73,24 +79,44 @@
 
     var missing = 0;
     var desync = 0;
+    var nan = 0;
+    var drops = 0;
     var latencyMs = null;
     var delivered = 0;
+    var allLatency = [];
+    var perClient = [];
     var t2 = nowMs();
     for (i = 0; i < ids.length; i++) {
       var box = room.handle({ op: "pull", id: ids[i] });
       var snaps = (box.inbox || []).filter(function (m) { return m.t === "st" && m.pose; });
+      var clientLatency = [];
+      var clientDesync = 0;
+      var clientNan = 0;
+      var clientDrops = Math.max(0, (count - 1) - snaps.length);
       delivered += snaps.length;
+      drops += clientDrops;
       if (snaps.length !== count - 1) missing++;
       for (var s = 0; s < snaps.length; s++) {
         var msg = snaps[s];
-        if (latencyMs == null && msg.sentAt != null) latencyMs = stepped.now - msg.sentAt;
-        var prev = last[msg.pose.i];
-        if (prev) {
-          var moved = dist(prev, msg.pose.p);
-          var budget = Phys.CAP * 0.08 * 1.85 + 8;
-          if (moved > budget) desync++;
+        if (msg.sentAt != null) {
+          var lag = stepped.now - msg.sentAt;
+          if (latencyMs == null) latencyMs = lag;
+          clientLatency.push(lag);
+          allLatency.push(lag);
         }
+        var problem = Multi.applyPose(last[msg.pose.i] ? { p: last[msg.pose.i], m: "ship" } : null, msg.pose, 0.08);
+        if (problem && problem.nan) { nan++; clientNan++; }
+        else if (problem) { desync++; clientDesync++; }
       }
+      perClient.push({
+        id: ids[i],
+        p50: percentile(clientLatency, 50),
+        p95: percentile(clientLatency, 95),
+        p99: percentile(clientLatency, 99),
+        drops: clientDrops,
+        desync: clientDesync,
+        nan: clientNan
+      });
     }
     var pullMs = nowMs() - t2;
     var tickMs = fanoutMs + pullMs;
@@ -111,12 +137,19 @@
     var messages = count * (count - 1);
     var inboundPerSec = (count - 1) * (1000 / POSE_INTERVAL_MS);
     var sameChannel = count <= CAPS.maxPerLedger;
-    var relaySmooth = missing === 0 && desync === 0 && tickMs < POSE_INTERVAL_MS && frameMs < FRAME_BUDGET_MS && heap < Multi.PROFILE.heapBudgetBytes;
-    if (missing) {
+    var relaySmooth = missing === 0 && drops === 0 && desync === 0 && nan === 0 && tickMs < POSE_INTERVAL_MS && frameMs < FRAME_BUDGET_MS && heap < Multi.PROFILE.heapBudgetBytes;
+    if (missing || drops) {
       harness.note("load-drop", "fail", count + " players, " + missing + " clients missed a pose", {
         deviceProfile: Multi.PROFILE,
         repro: ["Ramp a local room to " + count + " clients.", "Each client sends one pose.", "Every other client should receive it."],
         gameState: { players: count, missing: missing }
+      });
+    }
+    if (nan) {
+      harness.note("nan", "fail", count + " players produced " + nan + " poses that are not finite", {
+        deviceProfile: Multi.PROFILE,
+        repro: ["Ramp a local room to " + count + " clients.", "A pose with NaN in x, y, or z is not a position."],
+        gameState: { players: count, nan: nan }
       });
     }
     if (desync) {
@@ -136,13 +169,23 @@
       pullMs: +pullMs.toFixed(2),
       tickFitsPoseInterval: tickMs < POSE_INTERVAL_MS,
       latencyMs: latencyMs,
+      latency: {
+        p50: percentile(allLatency, 50),
+        p95: percentile(allLatency, 95),
+        p99: percentile(allLatency, 99),
+        samples: allLatency.length
+      },
+      perClient: perClient,
       delivered: delivered,
       expected: messages,
       missingClients: missing,
+      drops: drops,
       desync: desync,
+      nan: nan,
       disconnects: 0,
       renderedFrameMs: +frameMs.toFixed(3),
       heapBytes: heap,
+      memoryBytes: heap,
       heapStatus: heap < Multi.PROFILE.heapBudgetBytes ? "pass" : "fail",
       inboundEventsPerSec: +inboundPerSec.toFixed(1),
       sameChannel: sameChannel,
