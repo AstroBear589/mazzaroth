@@ -349,6 +349,67 @@
   }
   function blobSize(b64) { return Math.floor((b64.length * 3) / 4); }
 
+  var FEEL_CLIPS = [
+    "melee.lightStartupFrames",
+    "melee.dodgeInvulnFrames",
+    "ship.yawDegPerSec",
+    "ship.inputResponseMs",
+    "flight.cameraLagMs",
+    "shoot.adsTimeMs",
+    "pad.rumbleStrength"
+  ];
+
+  function recordFeelClips(report) {
+    var canvas = document.getElementById("mz-ai-canvas");
+    var ctx = canvas.getContext("2d");
+    var clips = [];
+    var i = 0;
+    function next() {
+      if (i >= FEEL_CLIPS.length) {
+        window.__mzAiFeelClips = clips;
+        return;
+      }
+      var id = FEEL_CLIPS[i++];
+      var row = null;
+      for (var r = 0; r < report.rows.length; r++) if (report.rows[r].id === id) row = report.rows[r];
+      if (!row) return next();
+      MzAi.record.start(canvas, { fps: 15 }).then(function (rec) {
+        var frame = 0;
+        function tick() {
+          MzAi.feel.draw(ctx, canvas.width, canvas.height, row, frame);
+          frame++;
+          if (frame < 24) requestAnimationFrame(tick);
+          else rec.stop().then(function (blob) {
+            return MzAi.record.blobToBase64(blob);
+          }).then(function (b64) {
+            clips.push({ id: id, bytes: blobSize(b64), mime: rec.mime, clip: b64 });
+            next();
+          });
+        }
+        requestAnimationFrame(tick);
+      }).catch(function (e) {
+        clips.push({ id: id, error: String(e && e.message || e) });
+        next();
+      });
+    }
+    next();
+  }
+
+  function runFeel() {
+    fetch("tests/feel/targets.json").then(function (r) {
+      if (!r.ok) throw new Error("targets " + r.status);
+      return r.json();
+    }).then(function (targets) {
+      var report = MzAi.feel.run(targets);
+      window.__mzAiFeel = report;
+      log(JSON.stringify({ summary: report.summary, heap: report.performance.heapStatus, peakMs: report.performance.peakMs }, null, 2));
+      if (flag("record", "") === "1") recordFeelClips(report);
+    }).catch(function (e) {
+      pageErrors.push(String(e && e.message || e));
+      window.__mzAiFeel = { ok: false, error: String(e && e.message || e) };
+    });
+  }
+
   var mzai = flag("mzai", "1");
   el(formHtml({
     mode: mzai === "dogfight" ? "dogfight" : "race",
@@ -360,7 +421,9 @@
   }));
   bind();
 
-  if (mzai === "soak") {
+  if (mzai === "feel") {
+    runFeel();
+  } else if (mzai === "soak") {
     runSoak().catch(function (e) {
       pageErrors.push(String(e && e.message || e));
       window.__mzAiSoakResult = { ok: false, matches: 0, clip: "", clipBytes: 0, pageErrors: pageErrors.slice(), summary: { incidents: [{ kind: "soak-crashed", severity: "fail", message: String(e && e.stack || e) }] } };

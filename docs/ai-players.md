@@ -30,7 +30,7 @@ Then open one of these:
 
 Query names:
 
-- `mzai` — `race`, `dogfight`, `wallet`, `soak`, `pilot`, or `1` for the panel.
+- `mzai` — `race`, `dogfight`, `melee`, `wallet`, `soak`, `story`, `tournament`, `feel`, `pilot`, or `1` for the panel.
 - `vs` — `ai` (everyone is CPU) or `cpu` (slot 0 is you).
 - `diff` — `easy`, `normal`, `hard`, `legendary`.
 - `bots` — AI ships. Capped at 4 on a machine with few cores or `deviceMemory <= 4`, otherwise 8.
@@ -199,6 +199,54 @@ Field sizes:
 - At 12 pilots the brains decide less often and the spectator drops distant names.
 
 `?mzai=melee`, `?mzai=story`, `?mzai=tournament`, and `format=teams2` or `format=teams3`.
+
+## Gameplay feel
+
+This suite measures the current build and compares it to the reference games. It does not change cruise speed, damage, cooldowns, stick response, or anything else G. Beezy tunes. The Low Mars build stays his.
+
+`feel.js` is loaded only by `ai-match.html`. The title screen does not load it. With no `?mzai` flag, `boot.js` returns before it draws a panel, so the measurements are not on the hot path of a normal visit.
+
+### How G. Beezy edits targets
+
+Open `tests/feel/targets.json`. The file has a version. Bump `version` when a number changes.
+
+Each mechanic has:
+
+- `value` — the reference number, or `null` when you do not have one yet.
+- `source` — `published` when a public source states the number, `estimated` when you timed it from a reference video, or `placeholder` when it is still unknown.
+- `citation` — where the number came from. A placeholder should say why it is blank.
+- `tolerance` — `abs` is a fixed slack (frames or milliseconds). `pct` is a fraction of the target (0.1 means 10 percent).
+
+Leave `value` as `null` until you have a source. Do not type a guess and mark it `published`. The first version keeps Mortal Kombat 11 Scorpion standing 1 as the only published block: startup 7, active 2, recovery 17, cancel advantage 11, hit advantage +4, block advantage -2, at 60 frames per second. Dragon Ball Z Kakarot, Naruto Ultimate Ninja Storm, God of War, Call of Duty, Project Wingman, Fly Dangerous, Streak Hoverboard, Palworld, and Zelda are listed, and their numbers are placeholders. A secondary Call of Duty ADS figure and the Project Wingman wiki rates were not copied, because the patch notes do not give milliseconds and the wiki marks the unit as uncertain.
+
+Rumble targets are dual-rumble only. A browser cannot drive DualSense adaptive triggers, and this harness does not fire rumble.
+
+### How B. Heezy runs it and reads the report
+
+```
+npm run test:feel
+```
+
+That writes `qa/feel-reports/feel-report.json` and then checks that the file is a real comparison. The command exits 0 when the report is written and the checks pass, including when a published target does not match. A mismatch is the finding. It is not a broken test, and it is not a license to retune from this branch.
+
+Short clips for side-by-side review:
+
+```
+npx playwright install chromium
+npm run test:feel:clips
+```
+
+Or open `ai-match.html?mzai=feel&record=1`. Clips land next to the report as webm files, one per mechanic in the clip list (startup, dodge, yaw, stick response, camera lag, ADS, rumble).
+
+Each row is one of:
+
+- `pass` or `fail` — a published target, a measurement of that same quantity, and the tolerance.
+- `needs-target` — the build was measured, or there was nothing to measure, and the reference number is still a placeholder. This is not a failure.
+- `not-in-build` — this build has no such move (no cancel window, no aim-down-sights, no recoil, no rumble). The reference cell may still be a published number or a placeholder.
+
+`performance` is a separate check. It steps a 4-ship dogfight for 180 frames and records average frame time, the slowest frame, frames slower than 32 ms, and the process heap. The heap budget is 1 GB because Low quality on a phone in the iPhone 11 class was asked to stay under that. The number is that request. It is not from a reference game, and the run is the harness process, not an iPhone 11.
+
+`observed.swingGapFrames` is the gap between two swings while attack is held. It is printed so it can be read. It is not scored against Mortal Kombat recovery, because those are different quantities.
 
 ## Roadmap
 

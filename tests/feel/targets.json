@@ -1,0 +1,267 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-02",
+  "fps": 60,
+  "note": "Targets describe the reference games, not Mazzaroth. A value is published only when a public source states the number. Estimated means it was read from a reference video. Placeholder means the number is unknown. Do not fill a placeholder with a guess and call it published. G. Beezy edits this file. The harness does not change game tuning.",
+  "owner": "G. Beezy",
+  "heapBudgetBytes": 1073741824,
+  "heapBudgetNote": "The owner asked that Low quality stay under 1 GB on a phone in the iPhone 11 class. This budget is that request. It is not a number from a reference game. The suite checks the harness process heap. It is not a capture from an iPhone 11.",
+  "mechanics": {
+    "melee.lightStartupFrames": {
+      "value": 7,
+      "unit": "frames",
+      "tolerance": { "abs": 0 },
+      "source": "published",
+      "reference": "Mortal Kombat 11",
+      "citation": "Scorpion standing 1 (Straight Punch): startup 7, active 2, recovery 17, cancel advantage 11, hit advantage +4, block advantage -2. In-game frame data, as listed by GameFAQs guide 78344 (Scorpion) and Altar of Gaming (Scorpion moves, updated 2023-06-04). MK11 counts frames at 60 per second."
+    },
+    "melee.lightActiveFrames": {
+      "value": 2,
+      "unit": "frames",
+      "tolerance": { "abs": 0 },
+      "source": "published",
+      "reference": "Mortal Kombat 11",
+      "citation": "Scorpion standing 1 active frames, same sources as melee.lightStartupFrames."
+    },
+    "melee.lightRecoveryFrames": {
+      "value": 17,
+      "unit": "frames",
+      "tolerance": { "abs": 0 },
+      "source": "published",
+      "reference": "Mortal Kombat 11",
+      "citation": "Scorpion standing 1 recovery frames, same sources as melee.lightStartupFrames."
+    },
+    "melee.cancelWindowFrames": {
+      "value": 11,
+      "unit": "frames",
+      "tolerance": { "abs": 0 },
+      "source": "published",
+      "reference": "Mortal Kombat 11",
+      "citation": "Scorpion standing 1 cancel advantage, same sources as melee.lightStartupFrames."
+    },
+    "melee.hitAdvantageFrames": {
+      "value": 4,
+      "unit": "frames",
+      "tolerance": { "abs": 0 },
+      "source": "published",
+      "reference": "Mortal Kombat 11",
+      "citation": "Scorpion standing 1 hit advantage, same sources as melee.lightStartupFrames."
+    },
+    "melee.blockAdvantageFrames": {
+      "value": -2,
+      "unit": "frames",
+      "tolerance": { "abs": 0 },
+      "source": "published",
+      "reference": "Mortal Kombat 11",
+      "citation": "Scorpion standing 1 block advantage, same sources as melee.lightStartupFrames."
+    },
+    "melee.comboWindowFrames": {
+      "value": null,
+      "unit": "frames",
+      "tolerance": { "abs": 1 },
+      "source": "placeholder",
+      "reference": "Dragon Ball Z Kakarot, Naruto Ultimate Ninja Storm",
+      "citation": "No public frame table for those games was used. Kakarot and Storm do not publish a combo window in frames the way MK11 does."
+    },
+    "melee.hitstopLightFrames": {
+      "value": null,
+      "unit": "frames",
+      "tolerance": { "abs": 1 },
+      "source": "placeholder",
+      "reference": "Mortal Kombat 11",
+      "citation": "Hitstop length is not in the Scorpion frame table cited above. Left blank on purpose."
+    },
+    "melee.hitstopHeavyFrames": {
+      "value": null,
+      "unit": "frames",
+      "tolerance": { "abs": 1 },
+      "source": "placeholder",
+      "reference": "Mortal Kombat 11, God of War",
+      "citation": "No sourced heavy-hit hitstop count."
+    },
+    "melee.dodgeInvulnFrames": {
+      "value": null,
+      "unit": "frames",
+      "tolerance": { "abs": 1 },
+      "source": "placeholder",
+      "reference": "Mortal Kombat 11, Naruto Ultimate Ninja Storm",
+      "citation": "MK11 has no universal dodge with a published invulnerability length. Storm dodge frames were not taken from a video for this file."
+    },
+    "melee.finisherFrames": {
+      "value": null,
+      "unit": "frames",
+      "tolerance": { "abs": 2 },
+      "source": "placeholder",
+      "reference": "Mortal Kombat 11",
+      "citation": "Fatal blow and fatality timing was not copied from a published table into this file."
+    },
+    "melee.staggerFrames": {
+      "value": null,
+      "unit": "frames",
+      "tolerance": { "abs": 2 },
+      "source": "placeholder",
+      "reference": "God of War",
+      "citation": "No published stagger length was used."
+    },
+    "boss.telegraphMs": {
+      "value": null,
+      "unit": "ms",
+      "tolerance": { "pct": 0.15 },
+      "source": "placeholder",
+      "reference": "God of War",
+      "citation": "Boss windup times were not measured from a reference video for this version."
+    },
+    "boss.punishWindowMs": {
+      "value": null,
+      "unit": "ms",
+      "tolerance": { "pct": 0.15 },
+      "source": "placeholder",
+      "reference": "God of War",
+      "citation": "Punish windows were not measured from a reference video for this version."
+    },
+    "melee.lockOnDistance": {
+      "value": null,
+      "unit": "metres",
+      "tolerance": { "pct": 0.2 },
+      "source": "placeholder",
+      "reference": "The Legend of Zelda",
+      "citation": "Z-target distance was not taken from a published Nintendo spec."
+    },
+    "melee.dashSpeed": {
+      "value": null,
+      "unit": "metres-per-second",
+      "tolerance": { "pct": 0.2 },
+      "source": "placeholder",
+      "reference": "Dragon Ball Z Kakarot",
+      "citation": "Dash speed was not taken from a published spec or a timed video."
+    },
+    "shoot.adsTimeMs": {
+      "value": null,
+      "unit": "ms",
+      "tolerance": { "abs": 20 },
+      "source": "placeholder",
+      "reference": "Call of Duty",
+      "citation": "Official Modern Warfare II patch notes change ADS time without stating milliseconds. A secondary tier list has quoted 240 ms for some rifles. That number is not treated as sourced here."
+    },
+    "shoot.aimAssistStrength": {
+      "value": null,
+      "unit": "ratio",
+      "tolerance": { "abs": 0.05 },
+      "source": "placeholder",
+      "reference": "Call of Duty",
+      "citation": "No published aim-assist strength was copied."
+    },
+    "shoot.aimAssistRadius": {
+      "value": null,
+      "unit": "degrees",
+      "tolerance": { "abs": 1 },
+      "source": "placeholder",
+      "reference": "Call of Duty",
+      "citation": "No published aim-assist radius was copied."
+    },
+    "shoot.recoilPattern": {
+      "value": null,
+      "unit": "description",
+      "tolerance": { "abs": 0 },
+      "source": "placeholder",
+      "reference": "Call of Duty",
+      "citation": "Recoil patterns are per gun and were not transcribed."
+    },
+    "ship.inputResponseMs": {
+      "value": null,
+      "unit": "ms",
+      "tolerance": { "abs": 16 },
+      "source": "placeholder",
+      "reference": "Project Wingman, Fly Dangerous",
+      "citation": "Time from a full stick to half of the settled turn rate. No reference timing was measured from a video."
+    },
+    "ship.pitchDegPerSec": {
+      "value": null,
+      "unit": "degrees-per-second",
+      "tolerance": { "pct": 0.1 },
+      "source": "placeholder",
+      "reference": "Project Wingman",
+      "citation": "The Project Wingman wiki lists a T-21 turn rate of 85 and a roll rate of 170, and it marks the unit as uncertain. Those figures are not used as targets."
+    },
+    "ship.yawDegPerSec": {
+      "value": null,
+      "unit": "degrees-per-second",
+      "tolerance": { "pct": 0.1 },
+      "source": "placeholder",
+      "reference": "Project Wingman",
+      "citation": "Same unit uncertainty as ship.pitchDegPerSec. Yaw on the T-21 wiki line is 10, unit unconfirmed."
+    },
+    "ship.rollDegPerSec": {
+      "value": null,
+      "unit": "degrees-per-second",
+      "tolerance": { "pct": 0.1 },
+      "source": "placeholder",
+      "reference": "Project Wingman",
+      "citation": "Roll rate unit is marked uncertain on the wiki, so it is not a target."
+    },
+    "flight.cameraLagMs": {
+      "value": null,
+      "unit": "ms",
+      "tolerance": { "pct": 0.15 },
+      "source": "placeholder",
+      "reference": "Project Wingman, Fly Dangerous",
+      "citation": "Camera lag was not timed from a video."
+    },
+    "flight.fovChangeMs": {
+      "value": null,
+      "unit": "ms",
+      "tolerance": { "pct": 0.15 },
+      "source": "placeholder",
+      "reference": "Project Wingman",
+      "citation": "Boost FOV timing was not timed from a video."
+    },
+    "race.stickDeadzone": {
+      "value": null,
+      "unit": "ratio",
+      "tolerance": { "abs": 0.02 },
+      "source": "placeholder",
+      "reference": "Fly Dangerous, Streak Hoverboard",
+      "citation": "No published deadzone for those games was used."
+    },
+    "race.stickResponseRatio": {
+      "value": null,
+      "unit": "ratio",
+      "tolerance": { "abs": 0.08 },
+      "source": "placeholder",
+      "reference": "Fly Dangerous, Streak Hoverboard",
+      "citation": "Half-stick versus full-stick response was not measured from a video. A ratio of 0.5 would mean a linear stick."
+    },
+    "pad.rumbleStrength": {
+      "value": null,
+      "unit": "ratio",
+      "tolerance": { "abs": 0.1 },
+      "source": "placeholder",
+      "reference": "dual-rumble gamepads",
+      "citation": "Browsers can drive dual rumble only. Adaptive triggers are not available. No reference strength was copied, and this client does not fire rumble from the AI harness."
+    },
+    "pad.rumbleDurationMs": {
+      "value": null,
+      "unit": "ms",
+      "tolerance": { "abs": 20 },
+      "source": "placeholder",
+      "reference": "dual-rumble gamepads",
+      "citation": "No per-event rumble length was copied from a reference game."
+    },
+    "pet.followDistance": {
+      "value": null,
+      "unit": "metres",
+      "tolerance": { "pct": 0.2 },
+      "source": "placeholder",
+      "reference": "Palworld",
+      "citation": "Pal follow distance was not taken from a published spec or a timed video."
+    },
+    "explore.promptDistance": {
+      "value": null,
+      "unit": "metres",
+      "tolerance": { "pct": 0.2 },
+      "source": "placeholder",
+      "reference": "The Legend of Zelda",
+      "citation": "Interaction range was not taken from a published spec."
+    }
+  }
+}

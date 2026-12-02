@@ -1,6 +1,7 @@
 # Never commit secrets or local env
 node_modules/
 qa/ai-reports/
+qa/feel-reports/
 playwright-report/
 test-results/
 blob-report/
