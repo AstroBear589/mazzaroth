@@ -189,7 +189,17 @@
     }).catch(function (e) {
       paintWallet(null, e);
       showWallet(null, e);
-      window.__mzAiWallet = { ok: false, error: String(e && e.message || e), code: e && e.code || "" };
+      var detail = MzAi.wallet.failureDetail(e);
+      window.__mzAiWallet = {
+        ok: false,
+        error: detail.message,
+        name: detail.name,
+        code: detail.code,
+        cause: detail.cause,
+        endpoint: detail.endpoint,
+        violations: detail.violations,
+        sockets: detail.sockets
+      };
       window.__mzAiResult = { mode: "wallet", done: true, completed: false, result: null, incidents: [incident("wallet-demo-threw", "fail", e.message, { mode: "wallet", stack: e.stack })] };
       throw e;
     });

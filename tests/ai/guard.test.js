@@ -202,3 +202,22 @@ test("a client factory refuses mainnet and a testnet server that reports another
   assert.equal(ok.__mzAiNetworkId, 1);
   await assert.rejects(factory(Guard.CANONICAL).submitAndWait("deadbeef"), (e) => e.code === "MZ_AI_WALLET_BLOCKED");
 });
+
+test("a failed socket keeps the close code and drops a seed", () => {
+  const detail = Wallet.failureDetail(
+    { name: "NotConnectedError", message: "Connection failed. " + Guard.SEED_PREFIX + "abcdef0123456789" },
+    { violations: [{ directive: "connect-src", blocked: "wss://s1.ripple.com" }], sockets: [{ url: Guard.CANONICAL, error: true, closeCode: 1006, reason: "" }] },
+    Guard.CANONICAL
+  );
+  assert.equal(detail.name, "NotConnectedError");
+  assert.equal(detail.message, "redacted");
+  assert.equal(detail.endpoint, Guard.CANONICAL);
+  assert.equal(detail.sockets[0].closeCode, 1006);
+  assert.equal(detail.violations[0].blocked, "wss://s1.ripple.com");
+  const plain = Wallet.failureDetail(
+    { name: "NotConnectedError", message: "Connection failed." },
+    { sockets: [{ url: Guard.CANONICAL, error: true, closeCode: 1006, reason: "" }] },
+    Guard.CANONICAL
+  );
+  assert.equal(plain.message, "Connection failed. close 1006");
+});

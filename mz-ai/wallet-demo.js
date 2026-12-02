@@ -262,6 +262,105 @@
     }, extra || {});
   }
 
+  function safeText(value) {
+    var text = String(value == null ? "" : value);
+    if (text.indexOf(Guard.SEED_PREFIX) >= 0 || /sEd[1-9A-HJ-NP-Za-km-z]{10,}/.test(text)) return "redacted";
+    return text.slice(0, 300);
+  }
+
+  function watchSockets() {
+    var Native = root.WebSocket;
+    var diag = { violations: [], sockets: [] };
+    if (!Native || !root.document) return { diag: diag, restore: function () {} };
+    function onViolation(e) {
+      diag.violations.push({
+        directive: safeText(e.violatedDirective || e.effectiveDirective || ""),
+        blocked: safeText(e.blockedURI || "")
+      });
+    }
+    root.document.addEventListener("securitypolicyviolation", onViolation);
+    function Wrapped(url, protocols) {
+      var ws = protocols === undefined ? new Native(url) : new Native(url, protocols);
+      var row = { url: safeText(url), error: false, closeCode: null, reason: "" };
+      diag.sockets.push(row);
+      ws.addEventListener("error", function () { row.error = true; });
+      ws.addEventListener("close", function (e) {
+        row.closeCode = e.code;
+        row.reason = safeText(e.reason || "");
+      });
+      return ws;
+    }
+    Wrapped.prototype = Native.prototype;
+    Wrapped.CONNECTING = Native.CONNECTING;
+    Wrapped.OPEN = Native.OPEN;
+    Wrapped.CLOSING = Native.CLOSING;
+    Wrapped.CLOSED = Native.CLOSED;
+    root.WebSocket = Wrapped;
+    return {
+      diag: diag,
+      restore: function () {
+        root.WebSocket = Native;
+        root.document.removeEventListener("securitypolicyviolation", onViolation);
+      }
+    };
+  }
+
+  function failureDetail(err, diag, endpoint) {
+    diag = diag || {};
+    var sockets = diag.sockets || (err && err.sockets) || [];
+    var violations = diag.violations || (err && err.violations) || [];
+    var cause = err && err.cause ? (err.cause.message || err.cause) : "";
+    var socket = sockets[0] || {};
+    var message = safeText(err && err.message || err);
+    if (message !== "redacted" && socket.closeCode != null && message.indexOf("close ") < 0) {
+      message = safeText(message + " close " + socket.closeCode + (socket.reason ? " " + socket.reason : ""));
+    }
+    if (message !== "redacted" && violations[0] && message.indexOf("csp ") < 0) message = safeText(message + " csp " + violations[0].blocked);
+    return {
+      name: safeText(err && err.name || "Error"),
+      message: message,
+      cause: safeText(cause),
+      code: safeText(err && err.code || ""),
+      endpoint: safeText(endpoint || (err && err.endpoint) || (socket.url || "")),
+      violations: violations.slice(0, 6),
+      sockets: sockets.slice(0, 4)
+    };
+  }
+
+  function annotate(err, diag, endpoint) {
+    var detail = failureDetail(err, diag, endpoint);
+    if (err && typeof err === "object") {
+      err.endpoint = detail.endpoint;
+      err.cause = detail.cause ? { message: detail.cause } : err.cause;
+      err.violations = detail.violations;
+      err.sockets = detail.sockets;
+      return err;
+    }
+    var wrapped = new Error(detail.message);
+    wrapped.name = detail.name;
+    wrapped.endpoint = detail.endpoint;
+    wrapped.violations = detail.violations;
+    wrapped.sockets = detail.sockets;
+    return wrapped;
+  }
+
+  async function connectTestnet(factory, endpoint) {
+    var last = null;
+    var client = null;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      client = factory(endpoint);
+      try {
+        await client.connect();
+        return client;
+      } catch (err) {
+        last = err;
+        try { await client.disconnect(); } catch (e) {}
+        client = null;
+      }
+    }
+    throw last;
+  }
+
   async function runLive(opts) {
     opts = opts || {};
     requireConfirm(opts);
@@ -277,11 +376,11 @@
     var client = null;
     var a = null;
     var b = null;
+    var watch = watchSockets();
     try {
       a = await fundAccount(doFetch);
       b = await fundAccount(doFetch);
-      client = factory(endpoint);
-      await client.connect();
+      client = await connectTestnet(factory, endpoint);
       var funding = [];
       if (a.fundingHash) funding.push(receipt("faucet", a.fundingHash, { to: a.address, amount: "1000 TestXRP" }));
       if (b.fundingHash) funding.push(receipt("faucet", b.fundingHash, { to: b.address, amount: "1000 TestXRP" }));
@@ -322,7 +421,10 @@
         swap: swapRec,
         receipts: funding.concat([payment, swapRec.trustSet, swapRec])
       });
+    } catch (err) {
+      throw annotate(err, watch.diag, endpoint);
     } finally {
+      watch.restore();
       wipe(a);
       wipe(b);
       if (client) { try { await client.disconnect(); } catch (e) {} }
@@ -401,6 +503,7 @@
     createDemo: createDemo,
     runDemo: runDemo,
     runLive: runLive,
+    failureDetail: failureDetail,
     arm: arm,
     ingestFaucetResponse: ingestFaucetResponse,
     wipe: wipe,
