@@ -8,6 +8,7 @@
   var Vec = (typeof require === "function" && typeof module === "object") ? require("../vec.js") : root.MzAi.vec;
 
   var COLORS = ["#7fd8ff", "#F5B800", "#ff7a8a", "#8dffb0", "#d2a6ff", "#ffb07a", "#9ad0ff", "#ffe08a"];
+  var SHOT = 980;
 
   function create(opts) {
     opts = opts || {};
@@ -44,6 +45,8 @@
       sense: function (craft) {
         var home = Teams.regroupPoint(craft, crafts);
         if (home) return { mode: "dogfight", waypoint: home, enemyPos: null, enemyVel: null, enemyDist: 0, neighbor: null };
+        var aliveCount = 0;
+        for (var a = 0; a < crafts.length; a++) if (crafts[a].alive) aliveCount++;
         var enemy = Teams.pickTarget(craft, crafts);
         var best = enemy ? Vec.dist(craft.pos, enemy.pos) : 1e12;
         var neighbor = null;
@@ -59,7 +62,9 @@
           enemyPos: enemy ? enemy.pos : null,
           enemyVel: enemy ? enemy.vel : null,
           enemyDist: enemy ? best : 0,
-          neighbor: neighbor
+          neighbor: neighbor,
+          shotSpeed: SHOT,
+          aliveCount: aliveCount
         };
       },
       after: function (dt, inputs) {
@@ -72,7 +77,7 @@
           var nose = Phys.forward(c.yaw, c.pitch);
           shots.push({
             pos: Vec.add(c.pos, Vec.scale(nose, 14)),
-            vel: Vec.add(Vec.scale(nose, 980), Vec.scale(c.vel, 0.35)),
+            vel: Vec.add(Vec.scale(nose, SHOT), Vec.scale(c.vel, 0.35)),
             from: c.index,
             team: c.team || "",
             life: 1.6
@@ -129,7 +134,7 @@
     };
   }
 
-  var api = { create: create };
+  var api = { create: create, SHOT: SHOT };
   root.MzAi = root.MzAi || {};
   root.MzAi.dogfight = api;
   if (typeof module === "object" && module.exports) module.exports = api;

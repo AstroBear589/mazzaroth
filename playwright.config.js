@@ -38,9 +38,14 @@ module.exports = portForThisRun().then(function (port) {
     expect: { timeout: 15000 },
     fullyParallel: false,
     workers: 1,
-    use: { baseURL: base, viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
+    globalSetup: require.resolve("./tests/e2e/global-setup.js"),
+    use: {
+      baseURL: base,
+      viewport: { width: 1280, height: 720 },
+      deviceScaleFactor: 1
+    },
     webServer: {
-      command: "python3 -m http.server " + port + " --bind 127.0.0.1",
+      command: "node -e \"require('fs').accessSync('ai-match.html')\" && python3 -m http.server " + port + " --bind 127.0.0.1",
       url: base + "/ai-match.html",
       reuseExistingServer: false,
       timeout: 8000
