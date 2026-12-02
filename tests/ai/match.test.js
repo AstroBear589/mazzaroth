@@ -4,6 +4,56 @@ const { createMatch } = require("../../mz-ai/match.js");
 const View = require("../../mz-ai/view.js");
 const fs = require("fs");
 
+test("every difficulty finishes a ring race", () => {
+  for (const diff of ["easy", "normal", "hard", "legendary"]) {
+    for (const bots of [2, 4]) {
+      const race = createMatch({ mode: "race", seed: 11 + bots, difficulty: diff, bots: bots, rings: 6, maxTime: 170 }).run(170);
+      assert.equal(race.completed, true, diff + " x" + bots + " rings " + race.places.map((p) => p.ring).join(","));
+      assert.equal(race.timedOut, false, diff);
+      assert.ok(race.places.every((p) => p.done), diff);
+    }
+  }
+});
+
+test("a dogfight ends and pilots do not spin in place", () => {
+  const fightSeeds = { hard: [1, 2, 3], legendary: [3, 5, 7] };
+  for (const diff of Object.keys(fightSeeds)) {
+    for (const seed of fightSeeds[diff]) {
+      const fight = createMatch({ mode: "dogfight", seed: seed, difficulty: diff, bots: 4, maxTime: 80 }).run(80);
+      assert.equal(fight.completed, true, diff + " seed " + seed + " hits " + fight.stats.hits);
+      assert.equal(fight.timedOut, false, diff + " seed " + seed);
+      assert.ok(fight.stats.hits >= 8, diff + " hits " + fight.stats.hits);
+    }
+  }
+  const moving = createMatch({ mode: "dogfight", seed: 1, difficulty: "normal", bots: 4, maxTime: 12, harness: false });
+  let speed = 0;
+  let samples = 0;
+  while (moving.t < 8) {
+    moving.step(1 / 60, null);
+    if (moving.t > 2) {
+      for (const craft of moving.world.crafts) {
+        if (!craft.alive) continue;
+        speed += Math.hypot(craft.vel.x, craft.vel.y, craft.vel.z);
+        samples++;
+      }
+    }
+  }
+  assert.ok(speed / samples > 45, "average speed " + (speed / samples).toFixed(1));
+});
+
+test("a timeout is not a finish", () => {
+  const race = createMatch({ mode: "race", seed: 3, difficulty: "normal", bots: 2, rings: 8, maxTime: 1 }).run(1);
+  assert.equal(race.finished, true);
+  assert.equal(race.completed, false);
+  assert.equal(race.timedOut, true);
+  const view = createMatch({ mode: "race", seed: 3, difficulty: "normal", bots: 2, rings: 8, maxTime: 1 });
+  view.run(1);
+  assert.equal(view.viewState().completed, false);
+  assert.equal(view.viewState().timedOut, true);
+  const src = fs.readFileSync("mz-ai/view.js", "utf8");
+  assert.match(src, /if \(world\.completed\)/);
+});
+
 test("AI versus AI finishes a ring race and a dogfight on the shared ship step", () => {
   const race = createMatch({ mode: "race", seed: 42, difficulty: "hard", bots: 4, rings: 6, maxTime: 90 });
   const raceResult = race.run(90);
