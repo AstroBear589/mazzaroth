@@ -227,12 +227,41 @@
       input.boost = absYaw < 0.32 && Math.abs(steer.pitchErr) < 0.28 && rng() < (0.25 + pilot.decision * 0.75) ? 1 : 0;
     }
     if ((ctx.mode === "dogfight" || ctx.mode === "melee") && ctx.enemyPos) {
-      var to = Vec.normalize(Vec.sub(noisy, body.pos));
-      var nose = Phys.forward(body.yaw, body.pitch);
+      var shooter = ctx.mode === "dogfight" && liveSelf ? liveSelf : body;
+      var aimPoint = noisy;
+      if (ctx.mode === "dogfight" && liveCtx && liveCtx.enemyPos) {
+        var epos = liveCtx.enemyPos;
+        var evel = liveCtx.enemyVel || { x: 0, y: 0, z: 0 };
+        var svel = shooter.vel || { x: 0, y: 0, z: 0 };
+        var gapLive = Vec.dist(shooter.pos, epos);
+        var flight = gapLive / 980;
+        if (gapLive < 800) {
+          for (var lead = 0; lead < 3; lead++) {
+            var lx = epos.x + (evel.x - svel.x * 0.35) * flight;
+            var ly = epos.y + (evel.y - svel.y * 0.35) * flight;
+            var lz = epos.z + (evel.z - svel.z * 0.35) * flight;
+            flight = Math.sqrt((lx - shooter.pos.x) * (lx - shooter.pos.x) + (ly - shooter.pos.y) * (ly - shooter.pos.y) + (lz - shooter.pos.z) * (lz - shooter.pos.z)) / 980;
+          }
+        }
+        aimPoint = {
+          x: epos.x + (evel.x - svel.x * 0.35) * flight,
+          y: epos.y + (evel.y - svel.y * 0.35) * flight,
+          z: epos.z + (evel.z - svel.z * 0.35) * flight
+        };
+      }
+      var to = Vec.normalize(Vec.sub(aimPoint, shooter.pos));
+      var nose = Phys.forward(shooter.yaw, shooter.pitch);
       var ang = Math.acos(Util.clamp(Vec.dot(nose, to), -1, 1));
       var gate = Math.min(0.5, Math.atan(16 / Math.max(24, gap)) + 0.05 + pilot.aimError * 0.1);
       if (ctx.mode === "dogfight") input.boost = 0;
-      var shooting = ang < gate && rng() < (0.35 + pilot.decision * 0.65);
+      var aligned = ang < gate;
+      var acquireNeed = pilot.id === "easy" ? 0.18 : pilot.id === "normal" ? 0.14 : pilot.id === "hard" ? 0.1 : 0.08;
+      if (memory) {
+        if (aligned) memory.acquire = (memory.acquire || 0) + (memory.dt || 0.016);
+        else memory.acquire = 0;
+      }
+      var acquired = !memory || memory.acquire >= acquireNeed;
+      var shooting = aligned && acquired && rng() < (0.35 + pilot.decision * 0.65);
       input.fire = shooting ? 1 : 0;
       if (ctx.mode === "melee") {
         input.attack = shooting ? 1 : 0;

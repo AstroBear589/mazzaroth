@@ -81,6 +81,8 @@
       if (human && i === 0) diff = Diff.get("normal");
       diffs.push(diff);
       brains.push((human && i === 0) ? null : Brain.createBrain(diff, Util.mulberry32(seed + 1000 + i * 17)));
+      mode.crafts[i].tier = diff.id;
+      mode.crafts[i].aimError = diff.aimError;
     }
     var diffLabel = opts.mix ? "mixed" : (opts.difficulty || "normal");
     var harness = opts.harness === false ? null : Harness.createHarness({

@@ -114,6 +114,15 @@
         ctx.arc(0, 0, size + 3, 0, Math.PI * 2);
         ctx.stroke();
       }
+      if (craft.windupLeft > 0) {
+        ctx.strokeStyle = "#fff";
+        ctx.globalAlpha = 0.45 + 0.55 * (1 - Math.min(1, craft.windupLeft / 6));
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -size * 0.15, size * 0.95, -2.5, -0.65);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
       if (craft.loadout && craft.loadout.weaponSkin) {
         ctx.fillStyle = craft.loadout.weaponSkin.hex;
         ctx.fillRect(size * 0.2, -2, 6, 3);

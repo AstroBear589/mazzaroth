@@ -9,6 +9,7 @@
   var Vec = (typeof require === "function" && typeof module === "object") ? require("../vec.js") : root.MzAi.vec;
 
   var RANGE = 2.8;
+  var LIGHT_STARTUP_FRAMES = 7;
   var COLORS = ["#7fd8ff", "#F5B800", "#ff7a8a", "#8dffb0", "#d2a6ff", "#ffb07a", "#9ad0ff", "#ffe08a"];
 
   function styleMul(craft, kind) {
@@ -76,21 +77,11 @@
       },
       after: function (dt, inputs) {
         inputs = inputs || [];
-        for (var i = 0; i < crafts.length; i++) {
-          var c = crafts[i];
-          if (c.swingCd > 0) c.swingCd -= dt;
-          var inp = inputs[i];
-          if (!c.alive || !inp) continue;
-          var kicking = inp.kick && c.combo >= 2;
-          var attacking = inp.attack || inp.fire || inp.kick || inp.grab;
-          if (!attacking || c.swingCd > 0) continue;
-          c.swingCd = 0.34;
-          c.combo = (c.combo + 1) % 3;
-          stats.swings++;
-          var kind = inp.grab ? "grab" : (kicking || inp.kick ? "kick" : "punch");
+        var friendly = this.friendlyFire;
+        function land(c, kind) {
           for (var k = 0; k < crafts.length; k++) {
             var target = crafts[k];
-            if (!Teams.canHit(c, target, this.friendlyFire)) {
+            if (!Teams.canHit(c, target, friendly)) {
               if (target !== c && target.alive && Teams.same(c, target)) stats.friendlySkipped++;
               continue;
             }
@@ -118,6 +109,28 @@
             }
           }
         }
+        for (var i = 0; i < crafts.length; i++) {
+          var c = crafts[i];
+          if (c.swingCd > 0) c.swingCd -= dt;
+          if (c.windupLeft > 0) {
+            c.windupLeft -= dt * 60;
+            if (c.windupLeft > 0) continue;
+            land(c, c.swingKind || "punch");
+            c.windupLeft = 0;
+            c.swingKind = "";
+            continue;
+          }
+          var inp = inputs[i];
+          if (!c.alive || !inp) continue;
+          var kicking = inp.kick && c.combo >= 2;
+          var attacking = inp.attack || inp.fire || inp.kick || inp.grab;
+          if (!attacking || c.swingCd > 0) continue;
+          c.swingCd = 0.34;
+          c.combo = (c.combo + 1) % 3;
+          c.windupLeft = LIGHT_STARTUP_FRAMES - 1;
+          c.swingKind = inp.grab ? "grab" : (kicking || inp.kick ? "kick" : "punch");
+          stats.swings++;
+        }
       },
       over: function () {
         if (this.format === "teams2" || this.format === "teams3") return Teams.aliveTeams(crafts) <= 1;
@@ -137,7 +150,7 @@
     };
   }
 
-  var api = { create: create, styleMul: styleMul };
+  var api = { create: create, styleMul: styleMul, LIGHT_STARTUP_FRAMES: LIGHT_STARTUP_FRAMES };
   root.MzAi = root.MzAi || {};
   root.MzAi.melee = api;
   if (typeof module === "object" && module.exports) module.exports = api;

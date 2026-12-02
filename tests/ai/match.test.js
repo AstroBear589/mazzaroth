@@ -71,6 +71,28 @@ test("easy dogfights engage, and a held range does not stay one circle", () => {
   assert.ok(hi - lo > 40, "range span " + (hi - lo).toFixed(1));
 });
 
+test("dogfight hit rates stay in the tier bands", () => {
+  const seeds = [1, 2, 3, 4, 5, 7, 9, 11];
+  const bands = {
+    easy: [15, 28],
+    normal: [26, 40],
+    hard: [34, 48],
+    legendary: [30, 50]
+  };
+  for (const diff of Object.keys(bands)) {
+    let fired = 0;
+    let hits = 0;
+    for (const seed of seeds) {
+      const fight = createMatch({ mode: "dogfight", seed: seed, difficulty: diff, bots: 4, maxTime: 45, harness: false }).run(45);
+      assert.ok(fight.players <= 10);
+      fired += fight.stats.fired;
+      hits += fight.stats.hits;
+    }
+    const rate = 100 * hits / fired;
+    assert.ok(rate >= bands[diff][0] && rate <= bands[diff][1], diff + " " + rate.toFixed(1) + "% from " + hits + "/" + fired);
+  }
+});
+
 test("a pilot that has not moved for 8 seconds is told to leave", () => {
   const brain = Brain.createBrain("normal", function () { return 0.2; });
   const ctx = {
