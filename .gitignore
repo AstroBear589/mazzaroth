@@ -4,6 +4,7 @@ qa/ai-reports/
 qa/feel-reports/
 qa/multi-reports/
 qa/load-reports/
+qa/session10-reports/
 playwright-report/
 .ai-e2e-port
 test-results/

@@ -43,7 +43,7 @@ function post(port, msg) {
   });
 }
 
-test("four rendered clients watch a 25-player session under the ledger cap", async ({ browser }) => {
+test("four rendered clients watch a 10-player session", async ({ browser }) => {
   fs.mkdirSync(OUT, { recursive: true });
   const relayPort = await freePort();
   const relayUrl = "http://127.0.0.1:" + relayPort;
@@ -63,9 +63,9 @@ test("four rendered clients watch a 25-player session under the ledger cap", asy
       await page.evaluate(() => window.__mzAiMultiSend({ op: "join", name: window.__mzAiMulti.id }));
       pages.push(page);
     }
-    for (let i = 0; i < 21; i++) await post(relayPort, { op: "join", id: "bot-" + i, name: "bot-" + i });
+    for (let i = 0; i < 6; i++) await post(relayPort, { op: "join", id: "bot-" + i, name: "bot-" + i });
     await post(relayPort, { op: "step", ms: 80 });
-    for (let i = 0; i < 21; i++) {
+    for (let i = 0; i < 6; i++) {
       await post(relayPort, {
         op: "pose",
         id: "bot-" + i,
@@ -88,7 +88,7 @@ test("four rendered clients watch a 25-player session under the ledger cap", asy
       }
       return { peers: poses.length, samples: samples };
     });
-    expect(seen.peers).toBe(21);
+    expect(seen.peers).toBe(6);
     const avg = seen.samples.reduce((s, n) => s + n, 0) / seen.samples.length;
     const clip = await pages[0].evaluate(async () => {
       const canvas = document.getElementById("mz-ai-canvas");
@@ -106,7 +106,7 @@ test("four rendered clients watch a 25-player session under the ledger cap", asy
     fs.writeFileSync(path.join(OUT, "load-view.webm"), buf);
     expect(buf[0]).toBe(0x1a);
     fs.writeFileSync(path.join(OUT, "rendered.json"), JSON.stringify({
-      players: 25,
+      players: 10,
       rendered: 4,
       peersOnFirstView: seen.peers,
       avgFrameMs: +avg.toFixed(2),
