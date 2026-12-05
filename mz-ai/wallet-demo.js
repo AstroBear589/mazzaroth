@@ -1,7 +1,9 @@
-/* Bot-to-bot TestXRP payment and one SDT -> test RLUSD swap.
-   Balances live on an in-memory ledger that refuses to move until the guard accepts the action.
-   This build does not broadcast. A later phase can pass the same calls to guardedClientFactory.
-   AI seeds are minted here. They are not the player's mz.tw.s seed and they are not mainnet keys.
+/* Bot-to-bot TestXRP payment and one issued-currency transfer.
+   runDemo() is the in-memory guard proof: a refused mainnet call moves nothing.
+   runLive() funds two wallets from the official Testnet faucet and broadcasts.
+   In a browser it runs only after arm() and a confirmed button press.
+   A live seed is kept as a session byte buffer. wipe() fills that buffer with zeros.
+   Seeds are not written to the report, the journal, or the repo.
 */
 (function (root) {
   "use strict";
@@ -168,7 +170,347 @@
     return report;
   }
 
-  var api = { createDemo: createDemo, runDemo: runDemo, mint: mint };
+  function explorerTx(hash) {
+    if (typeof hash !== "string" || !/^[A-F0-9]{64}$/.test(hash)) throw new Error("tx hash is not a ledger hash");
+    return "https://testnet.xrpl.org/transactions/" + hash;
+  }
+
+  function stripSecrets(value) {
+    if (!value || typeof value !== "object") return value;
+    if (Array.isArray(value)) return value.map(stripSecrets);
+    var out = {};
+    Object.keys(value).forEach(function (key) {
+      if (key === "seed" || key === "secret" || key === "privateKey" || key === "master_seed" || key === "master_seed_hex") return;
+      out[key] = stripSecrets(value[key]);
+    });
+    return out;
+  }
+
+  var armed = false;
+
+  function arm() { armed = true; }
+
+  function browserPage() { return typeof document !== "undefined"; }
+
+  function requireConfirm(opts) {
+    if (!browserPage()) return;
+    if (armed && opts && opts.confirmed === true) { armed = false; return; }
+    armed = false;
+    var err = new Error("live wallet requires the confirm dialog");
+    err.code = "MZ_AI_WALLET_UNCONFIRMED";
+    throw err;
+  }
+
+  function blankSecret(obj, key) {
+    if (!obj || typeof obj[key] !== "string" || !obj[key]) return;
+    obj[key] = "";
+  }
+
+  function ingestFaucetResponse(body) {
+    var account = body && body.account;
+    var address = account && (account.classicAddress || account.address);
+    var seed = body && (body.seed || (account && account.secret));
+    if (typeof address !== "string" || typeof seed !== "string" || !seed) throw new Error("faucet response had no account");
+    var handle = Guard.registerFaucetSeed(address, seed);
+    seed = "";
+    blankSecret(body, "seed");
+    blankSecret(account, "secret");
+    if (!handle) throw new Error("faucet seed was not registered for this session");
+    return {
+      role: "ai",
+      network: "testnet",
+      mainnetSigning: false,
+      faucet: true,
+      fundedBy: Guard.FAUCET_ORIGIN,
+      address: address,
+      seedHandle: handle,
+      fundingHash: body && body.transactionHash
+    };
+  }
+
+  function wipe(wallet) {
+    if (!wallet) return;
+    if (wallet.seedHandle) Guard.wipeSessionSeed(wallet.seedHandle);
+    if (typeof wallet.seed === "string" && wallet.seed.length) {
+      var blank = "";
+      for (var i = 0; i < wallet.seed.length; i++) blank += "0";
+      wallet.seed = blank;
+    }
+    wallet.seed = "";
+    wallet.seedHandle = "";
+  }
+
+  function xrplLib(opts) {
+    if (opts && opts.xrpl) return opts.xrpl;
+    if (typeof require === "function") {
+      try { return require("xrpl"); } catch (e) {}
+    }
+    return root.xrpl || null;
+  }
+
+  function receipt(kind, hash, extra) {
+    return Object.assign({
+      ok: true,
+      kind: kind,
+      label: "TESTNET",
+      networkId: 1,
+      endpoint: Guard.CANONICAL,
+      hash: hash,
+      explorer: explorerTx(hash),
+      mainnetSigning: false,
+      broadcast: true
+    }, extra || {});
+  }
+
+  function safeText(value) {
+    var text = String(value == null ? "" : value);
+    if (text.indexOf(Guard.SEED_PREFIX) >= 0 || /sEd[1-9A-HJ-NP-Za-km-z]{10,}/.test(text)) return "redacted";
+    return text.slice(0, 300);
+  }
+
+  function watchSockets() {
+    var Native = root.WebSocket;
+    var diag = { violations: [], sockets: [] };
+    if (!Native || !root.document) return { diag: diag, restore: function () {} };
+    function onViolation(e) {
+      diag.violations.push({
+        directive: safeText(e.violatedDirective || e.effectiveDirective || ""),
+        blocked: safeText(e.blockedURI || "")
+      });
+    }
+    root.document.addEventListener("securitypolicyviolation", onViolation);
+    function Wrapped(url, protocols) {
+      var ws = protocols === undefined ? new Native(url) : new Native(url, protocols);
+      var row = { url: safeText(url), error: false, closeCode: null, reason: "" };
+      diag.sockets.push(row);
+      ws.addEventListener("error", function () { row.error = true; });
+      ws.addEventListener("close", function (e) {
+        row.closeCode = e.code;
+        row.reason = safeText(e.reason || "");
+      });
+      return ws;
+    }
+    Wrapped.prototype = Native.prototype;
+    Wrapped.CONNECTING = Native.CONNECTING;
+    Wrapped.OPEN = Native.OPEN;
+    Wrapped.CLOSING = Native.CLOSING;
+    Wrapped.CLOSED = Native.CLOSED;
+    root.WebSocket = Wrapped;
+    return {
+      diag: diag,
+      restore: function () {
+        root.WebSocket = Native;
+        root.document.removeEventListener("securitypolicyviolation", onViolation);
+      }
+    };
+  }
+
+  function failureDetail(err, diag, endpoint) {
+    diag = diag || {};
+    var sockets = diag.sockets || (err && err.sockets) || [];
+    var violations = diag.violations || (err && err.violations) || [];
+    var cause = err && err.cause ? (err.cause.message || err.cause) : "";
+    var socket = sockets[0] || {};
+    var message = safeText(err && err.message || err);
+    if (message !== "redacted" && socket.closeCode != null && message.indexOf("close ") < 0) {
+      message = safeText(message + " close " + socket.closeCode + (socket.reason ? " " + socket.reason : ""));
+    }
+    if (message !== "redacted" && violations[0] && message.indexOf("csp ") < 0) message = safeText(message + " csp " + violations[0].blocked);
+    return {
+      name: safeText(err && err.name || "Error"),
+      message: message,
+      cause: safeText(cause),
+      code: safeText(err && err.code || ""),
+      endpoint: safeText(endpoint || (err && err.endpoint) || (socket.url || "")),
+      violations: violations.slice(0, 6),
+      sockets: sockets.slice(0, 4)
+    };
+  }
+
+  function annotate(err, diag, endpoint) {
+    var detail = failureDetail(err, diag, endpoint);
+    if (err && typeof err === "object") {
+      err.endpoint = detail.endpoint;
+      err.cause = detail.cause ? { message: detail.cause } : err.cause;
+      err.violations = detail.violations;
+      err.sockets = detail.sockets;
+      return err;
+    }
+    var wrapped = new Error(detail.message);
+    wrapped.name = detail.name;
+    wrapped.endpoint = detail.endpoint;
+    wrapped.violations = detail.violations;
+    wrapped.sockets = detail.sockets;
+    return wrapped;
+  }
+
+  async function connectTestnet(factory, endpoint) {
+    var last = null;
+    var client = null;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      client = factory(endpoint);
+      try {
+        await client.connect();
+        return client;
+      } catch (err) {
+        last = err;
+        try { await client.disconnect(); } catch (e) {}
+        client = null;
+      }
+    }
+    throw last;
+  }
+
+  async function runLive(opts) {
+    opts = opts || {};
+    requireConfirm(opts);
+    var endpoint = opts.endpoint || Guard.CANONICAL;
+    var networkId = opts.networkId == null ? Guard.TESTNET_ID : opts.networkId;
+    var doFetch = opts.fetch || (typeof fetch === "function" ? fetch : null);
+    Guard.attempt({ kind: "faucet", endpoint: Guard.FAUCET_ORIGIN + "/accounts", networkId: networkId });
+    Guard.attempt({ kind: "connect", endpoint: endpoint, networkId: networkId });
+    if (!doFetch) throw new Error("fetch is not available");
+    var lib = xrplLib(opts);
+    if (!lib || typeof lib.Client !== "function" || !lib.Wallet) throw new Error("xrpl library is not loaded");
+    var factory = Guard.guardedClientFactory(lib);
+    var client = null;
+    var a = null;
+    var b = null;
+    var watch = watchSockets();
+    try {
+      a = await fundAccount(doFetch);
+      b = await fundAccount(doFetch);
+      client = await connectTestnet(factory, endpoint);
+      var funding = [];
+      if (a.fundingHash) funding.push(receipt("faucet", a.fundingHash, { to: a.address, amount: "1000 TestXRP" }));
+      if (b.fundingHash) funding.push(receipt("faucet", b.fundingHash, { to: b.address, amount: "1000 TestXRP" }));
+      var paid = await sendTx(client, lib, a, {
+        TransactionType: "Payment",
+        Account: a.address,
+        Destination: b.address,
+        Amount: "10000000"
+      });
+      var trust = await sendTx(client, lib, b, {
+        TransactionType: "TrustSet",
+        Account: b.address,
+        LimitAmount: { currency: "RLD", issuer: a.address, value: "1000" }
+      });
+      var moved = await sendTx(client, lib, a, {
+        TransactionType: "Payment",
+        Account: a.address,
+        Destination: b.address,
+        Amount: { currency: "RLD", issuer: a.address, value: "40" }
+      });
+      var payment = receipt("payment", paid, { from: a.address, to: b.address, amount: "10 TestXRP" });
+      var swapRec = receipt("swap", moved, {
+        account: a.address,
+        paid: "40 RLD",
+        received: "40 RLD",
+        trustSet: receipt("trustset", trust, { account: b.address })
+      });
+      return stripSecrets({
+        label: "TESTNET",
+        network: "testnet",
+        networkId: 1,
+        endpoint: client.__mzAiEndpoint,
+        broadcast: true,
+        funded: true,
+        fundedBy: Guard.FAUCET_ORIGIN,
+        wallets: [publicWallet(a), publicWallet(b)],
+        payment: payment,
+        swap: swapRec,
+        receipts: funding.concat([payment, swapRec.trustSet, swapRec])
+      });
+    } catch (err) {
+      throw annotate(err, watch.diag, endpoint);
+    } finally {
+      watch.restore();
+      wipe(a);
+      wipe(b);
+      if (client) { try { await client.disconnect(); } catch (e) {} }
+    }
+  }
+
+  async function fundAccount(doFetch) {
+    var res = await doFetch(Guard.FAUCET_ORIGIN + "/accounts", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}"
+    });
+    if (!res || !res.ok) throw new Error("faucet " + (res && res.status));
+    var body = await res.json();
+    return ingestFaucetResponse(body);
+  }
+
+  async function sendTx(client, lib, wallet, tx) {
+    tx.NetworkID = 1;
+    Guard.attempt({ kind: "sign", tx: tx, wallet: wallet, endpoint: client.__mzAiEndpoint, networkId: 1 });
+    delete tx.NetworkID;
+    var filled = await client.autofill(tx);
+    var ledger = await client.request({ command: "server_info" });
+    var seq = ledger && ledger.result && ledger.result.info && ledger.result.info.validated_ledger && ledger.result.info.validated_ledger.seq;
+    if (seq) filled.LastLedgerSequence = seq + 120;
+    var seed = wallet.seedHandle ? Guard.readSessionSeed(wallet.seedHandle) : "";
+    if (!seed) throw new Error("faucet seed is not in this session");
+    var signer;
+    try {
+      signer = lib.Wallet.fromSeed(seed);
+    } finally {
+      seed = "";
+    }
+    if (signer.classicAddress !== wallet.address) throw new Error("faucet seed does not match the address");
+    var signed = signer.sign(filled);
+    var submitted = await client.submitAndWait(signed.tx_blob);
+    var result = submitted && submitted.result ? submitted.result : submitted;
+    var code = result && result.meta && result.meta.TransactionResult;
+    if (code && code !== "tesSUCCESS") throw new Error("ledger " + code);
+    var hash = (result && result.hash) || signed.hash;
+    return hash;
+  }
+
+  function draw(ctx, w, h, report, err) {
+    ctx.fillStyle = "#07051a";
+    ctx.fillRect(0, 0, w, h);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#F5B800";
+    ctx.font = "700 22px system-ui, sans-serif";
+    ctx.fillText("TESTNET", w / 2, 42);
+    ctx.fillStyle = "#fff";
+    ctx.font = "16px system-ui, sans-serif";
+    if (err) {
+      ctx.fillText(String(err.message || err).slice(0, 80), w / 2, 90);
+      return;
+    }
+    if (report && report.phase === "funding") {
+      ctx.fillText("Funding AI wallets from the Testnet faucet", w / 2, 90);
+      return;
+    }
+    if (!report) {
+      ctx.fillText("Idle. Confirm the wallet button before any Testnet funding.", w / 2, 90);
+      return;
+    }
+    var lines = ["Broadcast on XRPL Testnet"];
+    (report.receipts || []).forEach(function (row) {
+      lines.push((row.kind || "tx") + "  " + (row.explorer || ""));
+    });
+    lines.forEach(function (line, i) {
+      ctx.font = i === 0 ? "16px system-ui, sans-serif" : "13px ui-monospace, monospace";
+      ctx.fillText(line.slice(0, 92), w / 2, 88 + i * 28);
+    });
+  }
+
+  var api = {
+    createDemo: createDemo,
+    runDemo: runDemo,
+    runLive: runLive,
+    failureDetail: failureDetail,
+    arm: arm,
+    ingestFaucetResponse: ingestFaucetResponse,
+    wipe: wipe,
+    mint: mint,
+    explorerTx: explorerTx,
+    draw: draw
+  };
   root.MzAi = root.MzAi || {};
   root.MzAi.wallet = api;
   if (typeof module === "object" && module.exports) module.exports = api;

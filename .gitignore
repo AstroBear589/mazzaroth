@@ -1,9 +1,10 @@
 # Never commit secrets or local env
 node_modules/
 qa/ai-reports/
-qa/feel-reports/
+qa/wallet-reports/
 qa/multi-reports/
 qa/load-reports/
+qa/feel-reports/
 playwright-report/
 .ai-e2e-port
 test-results/

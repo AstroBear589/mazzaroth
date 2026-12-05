@@ -8,6 +8,8 @@
     "test:soak": "playwright test tests/e2e/ai-soak.spec.js --reporter=line",
     "test:feel": "node scripts/feel-report.js && node --test tests/feel/*.test.js",
     "test:feel:clips": "playwright test tests/e2e/feel-clips.spec.js --reporter=line",
+    "test:wallet": "node --test tests/ai/guard.test.js && playwright test tests/e2e/wallet-page.spec.js --reporter=line",
+    "test:wallet:live": "MZ_LIVE_TESTNET=1 playwright test tests/e2e/wallet-live.spec.js --reporter=line",
     "test:multi": "node scripts/multi-report.js && node --test tests/ai/multi.test.js",
     "test:multi:clients": "playwright test tests/e2e/ai-multi.spec.js --reporter=line",
     "test:load": "node scripts/load-report.js && node --test tests/ai/load.test.js",
@@ -16,5 +18,8 @@
   },
   "devDependencies": {
     "@playwright/test": "1.49.1"
+  },
+  "dependencies": {
+    "xrpl": "^4.4.0"
   }
 }
