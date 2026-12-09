@@ -1,0 +1,43 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const match29 = require("../../mz-ai/match29.js");
+const Phys = require("../../mz-ai/physics.js");
+
+test("29 players share one shard session without a live socket", () => {
+  const cap = Phys.CAP;
+  const report = match29.runSession({ durationMs: 2000, paceMs: 0 });
+  assert.equal(Phys.CAP, cap);
+  assert.equal(report.tuningChanged, false);
+  assert.equal(report.gateChanged, false);
+  assert.equal(report.liveSocket, "not-opened");
+  assert.equal(report.players, 29);
+  assert.equal(report.headless, 25);
+  assert.equal(report.rendered, 4);
+  assert.equal(report.shardCap, 30);
+  assert.equal(report.sameChannel, true);
+  assert.ok(report.durationMs >= 2000);
+  assert.equal(report.perClient.length, 29);
+  assert.equal(report.totals.nan, 0);
+  assert.equal(report.totals.desync, 0);
+  assert.equal(report.totals.drops, 0);
+  assert.ok(report.events.chats > 0);
+  assert.ok(report.events.squads > 0);
+  assert.ok(report.events.kos > 0);
+  assert.ok(report.events.disconnects > 0);
+  assert.ok(report.events.reconnects > 0);
+  assert.deepEqual(report.scripted.disconnect, ["bot-3", "bot-8"]);
+  assert.equal(report.scripted.ko, "bot-5");
+  assert.equal(report.gameSender.used, false);
+  assert.ok(report.gameSender.why.length > 40);
+  report.perClient.forEach((row) => {
+    assert.equal(typeof row.p50, "number");
+    assert.equal(typeof row.p95, "number");
+    assert.equal(typeof row.p99, "number");
+    assert.equal(row.nan, 0);
+    assert.equal(row.desync, 0);
+    assert.equal(row.drops, 0);
+  });
+  assert.equal(typeof report.tick.p50, "number");
+  assert.equal(typeof report.memory.peak, "number");
+  assert.equal(report.ok, true);
+});
