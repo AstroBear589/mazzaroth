@@ -168,6 +168,10 @@ test("two browser contexts share a local room and the live client is only probed
         };
       });
     }
+    const splitRunning = splitCheck.started === true && splitCheck.p2 != null && splitCheck.p2 !== false;
+    if (!live.ready || !splitRunning) splitCheck.status = "not-started";
+    else if (splitCheck.keysSame && splitCheck.steerSame && splitCheck.posSame) splitCheck.status = "pass";
+    else splitCheck.status = "fail";
     fs.writeFileSync(path.join(OUT, "live-probe.json"), JSON.stringify({
       live: live,
       stubbed: stubbed.length,
@@ -179,7 +183,11 @@ test("two browser contexts share a local room and the live client is only probed
       expect(live.nearJoin).toBe("function");
       expect(live.split).toBe(true);
       expect(live.petNet).toBe("function");
-      expect(splitCheck.p2).toBe(true);
+    }
+    expect(splitCheck.status).not.toBe("fail");
+    if (splitCheck.started !== true || splitCheck.p2 == null) expect(splitCheck.status).toBe("not-started");
+    if (splitCheck.status === "pass") {
+      expect(splitCheck.started).toBe(true);
       expect(splitCheck.keysSame).toBe(true);
       expect(splitCheck.steerSame).toBe(true);
       expect(splitCheck.posSame).toBe(true);

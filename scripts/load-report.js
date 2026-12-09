@@ -1,5 +1,5 @@
-/* Write the 10 → 100 load report. A relay drop or desync exits non-zero.
-   Passing the ledger cap is a finding, not a failed run. */
+/* Write the default 10-client load report. A relay drop or desync exits non-zero.
+   MZ_LOAD_EXTENDED=1 adds the 25, 50, and 100 rungs. Passing the ledger cap is a finding, not a failed run. */
 const fs = require("fs");
 const path = require("path");
 const load = require("../mz-ai/load.js");

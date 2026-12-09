@@ -1,4 +1,5 @@
-/* Load ramp for one online session: 10, 25, 50, 100.
+/* Load ramp for one online session. The default rung is 10 AI clients.
+   25, 50, and 100 stay available when run({ extended: true }) or MZ_LOAD_EXTENDED=1.
    Headless clients only exchange the pose packet. Four rendered clients also
    time a draw of those poses. The numbers pe=30, Ke=200, qn.cap=4, and
    eventsPerSecond 30 are the client's own gates. This file does not raise them
@@ -8,8 +9,15 @@
   var Multi = (typeof require === "function" && typeof module === "object") ? require("./multi.js") : root.MzAi.multi;
   var Harness = (typeof require === "function" && typeof module === "object") ? require("./harness.js") : root.MzAi.harness;
 
-  var COUNTS = [10, 25, 50, 100];
+  var AGENT_CAP = 10;
+  var EXTENDED_COUNTS = [10, 25, 50, 100];
   var RENDERED = 4;
+
+  function selectedCounts(opts) {
+    var extended = !!(opts && opts.extended);
+    if (!extended && typeof process !== "undefined" && process.env && process.env.MZ_LOAD_EXTENDED === "1") extended = true;
+    return extended ? EXTENDED_COUNTS.slice() : [AGENT_CAP];
+  }
   var LATENCY = 80;
   var POSE_INTERVAL_MS = 45;
   var FRAME_BUDGET_MS = 32;
@@ -133,6 +141,16 @@
     var frameMs = 0;
     for (i = 0; i < frameSamples.length; i++) frameMs += frameSamples[i];
     frameMs = frameSamples.length ? frameMs / frameSamples.length : 0;
+    var disconnects = 0;
+    var leaver = ids[ids.length - 1];
+    room.handle({ op: "disconnect", id: leaver });
+    room.handle({ op: "step", ms: LATENCY });
+    for (i = 0; i < ids.length; i++) {
+      if (ids[i] === leaver) continue;
+      var gone = room.handle({ op: "pull", id: ids[i] });
+      var notes = (gone.inbox || []).filter(function (m) { return m.t === "disconnect"; });
+      disconnects += notes.length;
+    }
     var heap = heapBytes();
     var messages = count * (count - 1);
     var inboundPerSec = (count - 1) * (1000 / POSE_INTERVAL_MS);
@@ -182,7 +200,7 @@
       drops: drops,
       desync: desync,
       nan: nan,
-      disconnects: 0,
+      disconnects: disconnects,
       renderedFrameMs: +frameMs.toFixed(3),
       heapBytes: heap,
       memoryBytes: heap,
@@ -196,14 +214,14 @@
     };
   }
 
-  function run() {
+  function run(opts) {
     var harness = Harness.createHarness({
       mode: "online",
       seed: 100,
       difficulty: "normal",
       deviceProfile: Multi.PROFILE
     });
-    var rows = COUNTS.map(function (n) { return rung(n, harness); });
+    var rows = selectedCounts(opts).map(function (n) { return rung(n, harness); });
     var smooth = rows.filter(function (row) { return row.relaySmooth; });
     var session = rows.filter(function (row) { return row.relaySmooth && row.sameChannel; });
     return {
@@ -213,6 +231,8 @@
       liveSocket: "not-opened",
       liveSocketNote: "The ramp uses a local room and the pose packet the game already sends. It does not open the live realtime project and does not raise the ledger cap.",
       profile: Multi.PROFILE,
+      agentCap: AGENT_CAP,
+      extended: selectedCounts(opts).length > 1,
       caps: CAPS,
       frameBudgetMs: FRAME_BUDGET_MS,
       rows: rows,
@@ -232,7 +252,7 @@
     };
   }
 
-  var api = { CAPS: CAPS, COUNTS: COUNTS, RENDERED: RENDERED, run: run };
+  var api = { CAPS: CAPS, AGENT_CAP: AGENT_CAP, EXTENDED_COUNTS: EXTENDED_COUNTS, RENDERED: RENDERED, run: run };
   root.MzAi = root.MzAi || {};
   root.MzAi.load = api;
   if (typeof module === "object" && module.exports) module.exports = api;

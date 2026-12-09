@@ -243,7 +243,7 @@
 
   function applyPose(prev, pose, dt) {
     var point = pose && pose.p;
-    if (!point || point.length < 3 || !isFinite(point[0]) || !isFinite(point[1]) || !isFinite(point[2])) {
+    if (!point || point.length < 3 || !Number.isFinite(point[0]) || !Number.isFinite(point[1]) || !Number.isFinite(point[2])) {
       return { nan: true, moved: NaN, budget: 0 };
     }
     if (!prev || !prev.p) return null;

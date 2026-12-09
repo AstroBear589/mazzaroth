@@ -61,6 +61,8 @@ test("play() records a desync, and a stuck client cannot grow the inbox without 
   const kinds = watched.harness.incidents().map((row) => row.kind);
   assert.ok(kinds.indexOf("desync") >= 0);
   assert.equal(multi.applyPose(null, { p: [NaN, 0, 0], m: "ship" }, 0.08).nan, true);
+  assert.equal(multi.applyPose({ p: [0, 90, 0], m: "ship" }, { p: [null, 90, 0], m: "ship" }, 0.08).nan, true);
+  assert.equal(multi.applyPose(null, { p: [1, undefined, 2], m: "ship" }, 0.08).nan, true);
   for (let i = 0; i < 1000; i++) {
     room.handle({ op: "pose", id: "a", pose: multi.poseOf("ship", [i, 90, 0], { i: "a" }) });
   }

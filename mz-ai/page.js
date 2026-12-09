@@ -502,7 +502,7 @@
   } else if (mzai === "tournament") {
     var table = MzAi.tournament.create({
       seed: parseInt(flag("seed", "3"), 10) || 3,
-      players: Math.max(2, Math.min(12, parseInt(flag("players", "4"), 10) || 4)),
+      players: Math.max(2, Math.min(10, parseInt(flag("players", "4"), 10) || 4)),
       kind: flag("kind", "single"),
       mode: flag("mode", "dogfight"),
       difficulty: flag("diff", "hard"),
